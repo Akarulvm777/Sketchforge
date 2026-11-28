@@ -4,6 +4,12 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.11: Speed-paint time-lapse videos
+- Time-lapse ▾ now makes speed-paint videos: new strokes fade in smoothly instead of jumping, at a steady 30 frames per second.
+- Choose the video shape: as recorded, vertical 9:16 for TikTok / Reels / Shorts, square 1:1 for Instagram, or wide 16:9 for YouTube. Empty space is filled with a soft blurred copy of your picture.
+- Optional: show the finished picture first (1 s), and a small "Inkvessa Draw ×35" label showing how much faster than real time it plays. The last picture stays 2 s at the end.
+- More snapshots: one after almost every stroke (it waits about 1 s of calm instead of 2 s), so the video shows your drawing grow step by step. Your choices are remembered.
+
 ## 3.10: Speed check
 - Help › ⏱ Speed check: draw a few strokes with your brushes, then Show results: a table per brush (screen frames per second, time per pen movement and per dot, pen lift) and your device details, to find exactly what is slow on your iPad, phone or computer.
 

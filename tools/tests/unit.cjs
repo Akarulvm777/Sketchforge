@@ -131,6 +131,18 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'speed-paint plan (tlPlan, tlRealMs, tlSpeedText, tlFit)': () => {
+    const p = tlPlan(5, 9, true);
+    if (p.length !== 9 || p[0].a !== 0 || p[0].t !== 0 || p[8].a !== 4 || p[4].a !== 2 || p[4].t !== 0) return 'plan ends / middle';
+    if (!(p[1].a === 0 && p[1].b === 1 && Math.abs(p[1].t - 0.5) < 1e-3)) return 'smooth mix ' + JSON.stringify(p[1]);
+    const q = tlPlan(5, 9, false); if (q.some(x => x.t !== 0 || x.a !== x.b) || q[1].a !== 1) return 'hard cuts';
+    if (tlPlan(100, 10, true).some((x, i, A) => i && x.a < A[i - 1].a)) return 'fewer frames than snapshots';
+    if (tlRealMs([1000, 3000, 503000, 504000]) !== 2000 + 60000 + 1000) return 'real time with a break: ' + tlRealMs([1000, 3000, 503000, 504000]);
+    if (tlRealMs([undefined, 5000]) !== 0) return 'old snapshots without times';
+    if (tlSpeedText(60000, 20000) !== '×3' || tlSpeedText(1000, 20000) !== '' || tlSpeedText(3600000, 20000) !== '×180' || tlSpeedText(50000, 20000) !== '×2.5') return 'speed text';
+    const v = tlFit(1280, 701, 'auto'); if (v.w !== 1280 || v.h !== 700) return 'even size';
+    return tlFit(900, 1280, 'square').w === 1080 && tlFit(10, 10, 'vertical').h === 1280 && tlFit(10, 10, 'wide').w === 1280 || 'shapes';
+  },
   'small tip copies (tipBucket)': () => {
     if (tipBucket(300, 256) !== null || tipBucket(210, 256) !== null) return 'big dabs use the full tip';
     for (const d of [3, 7.5, 12, 40, 99, 180]) { const b = tipBucket(d, 256); if (!(b >= d && b <= d * 1.2 + 1)) return 'bucket ' + d + ' → ' + b; }

@@ -425,4 +425,15 @@ Edit text|แก้ไขข้อความ|Modifier le texte|Editar texto|Ed
 Rasterize text (make it a picture)|แปลงข้อความเป็นภาพ|Pixelliser le texte (en faire une image)|Rasterizar texto (convertir en imagen)|Rasterizar texto (virar imagem)|Text rastern (in Bild umwandeln)|テキストをラスタライズ（画像にする）|栅格化文字（变为图像）|텍스트 래스터화 (그림으로)
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
-Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리`;
+Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Speed-paint video|วิดีโอสปีดเพนต์|Vidéo speed paint|Vídeo speed paint|Vídeo speed paint|Speedpaint-Video|スピードペイント動画|速绘视频|스피드페인트 영상
+Video length|ความยาววิดีโอ|Durée de la vidéo|Duración del vídeo|Duração do vídeo|Videolänge|動画の長さ|视频长度|영상 길이
+Shape|รูปทรง|Forme|Forma|Formato|Format|形|形状|모양
+As recorded|ตามที่บันทึก|Comme enregistré|Como se grabó|Como gravado|Wie aufgenommen|録画のまま|按录制|녹화된 대로
+Vertical 9:16 (TikTok, Reels, Shorts)|แนวตั้ง 9:16 (TikTok, Reels, Shorts)|Vertical 9:16 (TikTok, Reels, Shorts)|Vertical 9:16 (TikTok, Reels, Shorts)|Vertical 9:16 (TikTok, Reels, Shorts)|Hochformat 9:16 (TikTok, Reels, Shorts)|縦 9:16（TikTok、Reels、Shorts）|竖屏 9:16（TikTok、Reels、Shorts）|세로 9:16 (TikTok, Reels, Shorts)
+Square 1:1 (Instagram post)|สี่เหลี่ยมจัตุรัส 1:1 (โพสต์ Instagram)|Carré 1:1 (post Instagram)|Cuadrado 1:1 (post de Instagram)|Quadrado 1:1 (post do Instagram)|Quadrat 1:1 (Instagram-Post)|正方形 1:1（Instagram 投稿）|方形 1:1（Instagram 帖子）|정사각형 1:1 (인스타그램 게시물)
+Wide 16:9 (YouTube)|แนวนอน 16:9 (YouTube)|Large 16:9 (YouTube)|Ancho 16:9 (YouTube)|Largo 16:9 (YouTube)|Breit 16:9 (YouTube)|横 16:9（YouTube）|宽屏 16:9（YouTube）|가로 16:9 (YouTube)
+smooth: strokes fade in (no jumps)|นุ่มนวล: เส้นค่อยๆ ปรากฏ (ไม่กระตุก)|fluide : les traits apparaissent en fondu (sans sauts)|suave: los trazos aparecen poco a poco (sin saltos)|suave: os traços aparecem aos poucos (sem saltos)|weich: Striche blenden ein (ohne Sprünge)|なめらか：線がフェードイン（カクつかない）|平滑：笔画淡入（不跳帧）|부드럽게: 선이 서서히 나타남 (끊김 없음)
+show the finished picture first (1 s)|แสดงภาพที่เสร็จแล้วก่อน (1 วิ)|montrer d'abord l'image finie (1 s)|mostrar primero la imagen terminada (1 s)|mostrar primeiro a imagem pronta (1 s)|zuerst das fertige Bild zeigen (1 s)|最初に完成画を表示（1 秒）|先显示完成图（1 秒）|완성된 그림을 먼저 보여주기 (1초)
+show speed and app name|แสดงความเร็วและชื่อแอป|afficher la vitesse et le nom de l'app|mostrar velocidad y nombre de la app|mostrar velocidade e nome do app|Tempo und App-Namen zeigen|速度とアプリ名を表示|显示速度和应用名称|속도와 앱 이름 표시
+Export video|ส่งออกวิดีโอ|Exporter la vidéo|Exportar vídeo|Exportar vídeo|Video exportieren|動画を書き出し|导出视频|영상 내보내기`;
