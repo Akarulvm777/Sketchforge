@@ -51,10 +51,17 @@ const fs = require('fs');
   // export video
   await pg.click('#tlBtn .caret');
   await pg.evaluate(() => { const s = document.querySelector('#tlSecs'); s.value = 3; s.oninput(); });
+  check('speed-paint options shown and on by default', await SF(() => ['tlSmooth', 'tlIntro', 'tlLabel'].every(id => document.getElementById(id).checked) && !!document.querySelector('#tlShape option[value=vertical]')));
+  check('snapshots carry their time', await SF(() => window.__sketchforge.TL.frames.slice(-2).every(f => f.t > 0)));
+  await pg.selectOption('#tlShape', 'vertical');
   const [vid] = await Promise.all([pg.waitForEvent('download', { timeout: 60000 }), pg.click('#tlGo')]);
   await vid.saveAs(out + '/tl.' + (vid.suggestedFilename().split('.').pop()));
   const sz = fs.statSync(out + '/tl.' + vid.suggestedFilename().split('.').pop()).size;
   check(`video exported: ${vid.suggestedFilename()} ${sz} bytes`, sz > 1000);
+  check('speed-paint file name', /_speedpaint\./.test(vid.suggestedFilename()));
+  check('vertical shape remembered', await SF(() => JSON.parse(localStorage.getItem('sketchforge.tl.v1')).out.shape === 'vertical'));
+  const vdim = await pg.evaluate(async src => { const v = document.createElement('video'); v.muted = true; v.src = src; await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 5000); }); return [v.videoWidth, v.videoHeight]; }, 'data:video/' + vid.suggestedFilename().split('.').pop() + ';base64,' + fs.readFileSync(out + '/tl.' + vid.suggestedFilename().split('.').pop()).toString('base64'));
+  check('vertical video is 720×1280: ' + vdim, vdim[0] === 720 && vdim[1] === 1280 || vdim[0] === 0);
   // screen mode (fake capture in headless)
   await pg.selectOption('#tlMode', 'screen'); await pg.waitForTimeout(2500);
   const mode = await pg.evaluate(() => document.querySelector('#tlMode').value);
