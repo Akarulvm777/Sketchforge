@@ -11651,6 +11651,69 @@ function installVector() {
   const cc0 = copyCel; copyCel = function (src) { const c = cc0.apply(this, arguments); if (src && src._vec) c._vec = cloneVec(src._vec); return c; };
 }
 
+/* ---------- Brush pack (3.12) ----------
+   15 ready-to-use brushes in their own palette group "Brush pack", in four tabs (Inking, Sketch, Paint, Nature & FX).
+   They are ordinary built-in tools: one TOOLDEF entry each with an engine preset (the same keys as BRUSH_KEYS), so
+   pressure, the brush editor ("(mine)" copies), Advanced setup, the tool tutorials and Speed check all work with them.
+   Textures come from p04 / p10zbi (built lazily by texBaseFor). The two "(mixes)" brushes are direct mixing brushes
+   (preset.smudge set → st.direct) with paint, so they pick up and blend the colours under them. */
+const BRUSH_PACK = [
+  ['Inking', {
+    inkliner:   ['Ink liner', 'pen', P(4, 1, 1, 1, false, false, 0.45)],
+    comicinker: ['Comic inker', 'pen', P(8, 1, 1, 1, true, false, 0.5, { pMin: 0.15, taperIn: 14, taperRatio: 0.1, taperOut: 18, taperOutRatio: 0.1 })],
+    sumi:       ['Sumi ink brush', 'brush', P(20, 0.95, 1, 1, true, false, 0.35, { pMin: 0.05, speed: 0.35, taperIn: 30, taperRatio: 0.2, taperOut: 30, taperOutRatio: 0.15, tex: 'drybrush', texAmt: 0.35 })]
+  }],
+  ['Sketch', {
+    hbpencil:   ['HB pencil', 'pencil', P(3, 0.6, 0.5, 0.85, true, true, 0.08, { aMin: 0.2, tex: 'finenoise', texAmt: 0.6 })],
+    softpencil: ['Soft 6B pencil', 'pencil', P(7, 0.5, 0.7, 1, true, true, 0.08, { aMin: 0.15, tex: 'coldpress', texAmt: 0.8 })],
+    colpencil:  ['Coloured pencil', 'pencil', P(6, 0.7, 0.65, 1, true, true, 0.08, { aMin: 0.15, tex: 'laid', texAmt: 0.7 })]
+  }],
+  ['Paint', {
+    gouachemix: ['Gouache (mixes)', 'brush', P(34, 0.9, 0.9, 1, true, false, 0.15, { smudge: 0.35, paint: 0.75, paintDensity: 0.9 })],
+    oilmix:     ['Oil paint (mixes)', 'brush', P(30, 0.95, 0.95, 1, true, false, 0.15, { smudge: 0.6, paint: 0.55, paintDensity: 0.8 })],
+    drybrush:   ['Dry brush', 'brush', P(28, 0.9, 0.9, 1, true, false, 0.2, { nibRatio: 0.6, tex: 'drybrush', texAmt: 0.9 })],
+    inkwash:    ['Ink wash', 'brush', P(60, 0.3, 0.25, 0.6, true, true, 0.25, { wet: 0.5, tex: 'granulation', texAmt: 0.4 })]
+  }],
+  ['Nature & FX', {
+    hairfur:    ['Hair & fur', 'pen', P(5, 1, 1, 1, true, false, 0.3, { pMin: 0.1, speed: 0.3, taperIn: 20, taperRatio: 0.1, taperOut: 40, taperOutRatio: 0.05 })],
+    foliage:    ['Leaves & foliage', 'sparkle', P(22, 1, 1, 1, false, false, 0, { shape: 'petal', scatter: 1.4, count: 3, jitter: 0.6, hueJit: 0.3, valJit: 0.3 })],
+    clouds:     ['Clouds', 'airbrush', P(90, 0.1, 0.15, 1, true, false, 0.2, { scatter: 0.4, count: 2, jitter: 0.5, tex: 'clouds', texAmt: 0.7 })],
+    stipple:    ['Stipple dots', 'airbrush', P(6, 1, 1, 1, false, false, 0, { scatter: 4, count: 4, jitter: 0.6 })],
+    softglow:   ['Soft glow', 'airbrush', P(40, 0, 0.35, 1, true, false, 0.2, { blendOp: 'lighter' })]
+  }]
+];
+const PACK_TIPS = {
+  inkliner: 'An even technical pen: the same width with any pressure, for clean line art and panels.',
+  comicinker: 'A comic inking pen: thin start and end, thick in the middle when you press.',
+  sumi: 'A pointed ink brush: very thin when light, wide and a little dry when you press, with tapered ends.',
+  hbpencil: 'A light HB pencil for rough sketches: faint when light, darker when you press.',
+  softpencil: 'A soft, dark 6B pencil with paper grain, for shading.',
+  colpencil: 'A coloured pencil on textured paper: layer colours on top of each other.',
+  gouachemix: 'Opaque gouache that mixes with the colours under it as you paint.',
+  oilmix: 'Thick oil paint that pushes and blends the colours under it.',
+  drybrush: 'A dry brush with streaks: good for wood, rough skin, grass and texture.',
+  inkwash: 'A soft, watery ink wash with darker edges and granulation, for shadows.',
+  hairfur: 'Thin strokes with long tapers, for hair, fur and grass blades.',
+  foliage: 'Scatters leaf shapes with slightly different colours: trees and bushes fast.',
+  clouds: 'Soft, puffy cloud texture: paint skies and smoke.',
+  stipple: 'Scatters small dots for stipple shading.',
+  softglow: 'Adds light: a soft glow that brightens what is under it (fire, magic, rim light).'
+};
+function installBrushPack() {
+  const ids = [];
+  for (const [, tools] of BRUSH_PACK) for (const id in tools) {
+    const [name, ic, preset] = tools[id];
+    TOOLDEF[id] = { name, kind: 'brush', icon: ic, preset };
+    settings[id] = { ...preset };
+    ids.push(id);
+  }
+  if (typeof TOOL_TIPS === 'object') Object.assign(TOOL_TIPS, PACK_TIPS);
+  if (!GROUPS.some(g => g.id === 'pack')) {
+    const at = GROUPS.findIndex(g => g.id === 'decor');
+    GROUPS.splice(at < 0 ? GROUPS.length : at + 1, 0, { id: 'pack', name: 'Brush pack', key: '', icon: 'brush', subs: ids, tabs: BRUSH_PACK.map(([t, tools]) => [t, Object.keys(tools)]) });
+  }
+}
+
 /* ---------- Layer panel: tick boxes, folders, colour labels ----------
    - a tick box on every layer: tick as many as you like, then act on all of them (put in a folder, colour, show /
      hide, delete) from the bar above the list
@@ -16900,6 +16963,7 @@ const HELP_TIPS = [
   { q: 'auto save autosave automatic save every 5 minutes lost work backup save file keep saving', t: 'Auto-save', x: 'Every 5 minutes, when you are not drawing, your file saves itself. Save once with File › Save (Ctrl+S): in Chrome / Edge / the desktop app it asks where, then that same file stays up to date. File › ⏱ Auto-save turns it on / off; Auto-save settings… changes the minutes.', a: [['cmd', 'save', 'Save'], ['cmd', 'autoSaveMin', 'Auto-save settings…']] },
   { q: 'hair cloth bones chain bend flow spine skirt cape ribbon tail physics wave wind long hair strand bone chain', t: 'Hair & cloth bones (bend and flow)', x: 'Bone group › Hair & cloth: put the hair / cape on its own layer linked to the body, click points from where it is attached to its tip. When the body moves, the drawing bends along the bones, lags, swings and settles. Settings like Spine physics: inertia, strength, damping, mass, gravity, wind, mix. Pose them too (Pose bones, or Bone: pose): each pose is a key and the physics stays on top. Try the practice model first.', a: [['tool', 'bonechain', 'Hair & cloth bones'], ['cmd', 'chainPractice', 'Practice model'], ['tut', 'gravity', 'Tutorial']] },
   { q: 'gravity physics hair cloth tail swing bounce secondary motion spine flow wind main part root bone rig easy', t: 'Gravity bones (hair, cloth) and the main part', x: 'Rig a character with the Bone tool, then: select the body and use Animation › 🦴 Make main part — every free part follows it, so moving the body moves everyone. Select the hair (or cloth, tail, ears) and use Animation › 🌬 Gravity bone…: it swings by itself when the part it hangs from moves, then settles (soft ↔ stiff, bounce, gravity). Its joint is its pivot. [[cmd:mainPart|Make main part]] [[cmd:physBone|Gravity bone…]]' },
+  { q: 'brush pack new brushes ink liner comic inker sumi pencil hb 6b coloured pencil gouache oil mix dry brush ink wash hair fur leaves foliage tree clouds stipple dots glow light', t: 'Brush pack', x: 'The Brush pack group in the tool palette has 15 ready-to-use brushes in 4 tabs: Inking (Ink liner, Comic inker, Sumi ink brush), Sketch (HB, soft 6B and coloured pencils), Paint (Gouache and Oil paint that mix with the colours under them, Dry brush, Ink wash) and Nature & FX (Hair & fur, Leaves & foliage, Clouds, Stipple dots, Soft glow).', a: [['tool', 'inkliner', 'Ink liner'], ['tool', 'gouachemix', 'Gouache (mixes)'], ['tool', 'foliage', 'Leaves & foliage']] },
   { q: 'two colour colors brush outline glow neon main sub colour border edge marker halo', t: 'Two-colour brushes (outline, glow)', x: 'Pen group › Outline marker paints the main colour inside and the sub colour (the second colour square) as an outline; Neon glow pen adds a soft sub-colour glow around the main colour. Any round brush can do it: Tool Property › Two colours (also in the brush editor ⚙). [[tool:outlinemarker|Outline marker]] [[tool:neonpen|Neon glow pen]]' },
   { q: '3d model pose rotate ring gizmo joint arm hand finger turn axis side view front back camera shadow floor grid', t: 'Pose the 3D model', x: 'Open the 3D model (toolbar 🧍 3D model) and press ✋ Pose on canvas. Point at a body part: it lights up blue. Click it: it turns red and coloured rings appear — drag the red, green or blue ring to turn the part around that axis, or drag the part itself to move it. Every finger works too. The bar above the head has Front / Side / Back views, zoom and reset; the floor grid and shadow can be switched in Look. [[cmd:show3d|Open the 3D model]]' },
   { q: 'voice talk speak read aloud microphone listen say', t: 'Talk with ✨ Ask', x: 'In ✨ Ask, tap 🔊 and the answers are read aloud; tap 🎤 and ask with your voice (where your browser supports it — Chrome, Edge, Safari). Free, built into your browser. [[cmd:askAI|Open ✨ Ask]]' },
@@ -19151,6 +19215,26 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Brush pack|ชุดแปรง|Pack de pinceaux|Paquete de pinceles|Pacote de pincéis|Pinselpaket|ブラシパック|笔刷包|브러시 팩
+Inking|ตัดเส้น|Encrage|Entintado|Arte-final|Tuschen|ペン入れ|勾线|펜선
+Sketch|สเก็ตช์|Croquis|Boceto|Esboço|Skizze|スケッチ|草图|스케치
+Paint|ระบายสี|Peinture|Pintura|Pintura|Malen|ペイント|绘画|페인트
+Nature & FX|ธรรมชาติและเอฟเฟกต์|Nature et effets|Naturaleza y efectos|Natureza e efeitos|Natur & Effekte|自然・エフェクト|自然与特效|자연 & 효과
+Ink liner|ปากกาตัดเส้น|Feutre fin|Rotulador calibrado|Caneta nanquim|Fineliner|製図ペン|针管笔|라이너 펜
+Comic inker|ปากกาหมึกการ์ตูน|Encreur BD|Entintador de cómic|Arte-finalizador|Comic-Tuschefeder|コミックペン|漫画勾线笔|만화 펜선
+Sumi ink brush|พู่กันหมึกจีน|Pinceau à encre sumi|Pincel de tinta sumi|Pincel de tinta sumi|Sumi-Tuschepinsel|墨筆|墨笔|먹 붓
+HB pencil|ดินสอ HB|Crayon HB|Lápiz HB|Lápis HB|HB-Bleistift|HB鉛筆|HB铅笔|HB 연필
+Soft 6B pencil|ดินสอ 6B|Crayon gras 6B|Lápiz blando 6B|Lápis macio 6B|Weicher 6B-Bleistift|6B鉛筆|6B软铅笔|6B 연필
+Coloured pencil|ดินสอสี|Crayon de couleur|Lápiz de color|Lápis de cor|Buntstift|色鉛筆|彩色铅笔|색연필
+Gouache (mixes)|สีกวอช (ผสมสี)|Gouache (mélange)|Gouache (mezcla)|Guache (mistura)|Gouache (mischt)|ガッシュ（混色）|水粉（混色）|과슈 (혼색)
+Oil paint (mixes)|สีน้ำมัน (ผสมสี)|Peinture à l'huile (mélange)|Óleo (mezcla)|Tinta a óleo (mistura)|Ölfarbe (mischt)|油彩（混色）|油画（混色）|유화 (혼색)
+Dry brush|แปรงแห้ง|Brosse sèche|Pincel seco|Pincel seco|Trockenpinsel|ドライブラシ|干笔|드라이 브러시
+Ink wash|หมึกจาง|Lavis d'encre|Aguada de tinta|Aguada de nanquim|Tuschelavur|墨の淡彩|水墨晕染|먹 담채
+Hair & fur|ผมและขน|Cheveux et fourrure|Pelo y pelaje|Cabelo e pelos|Haare & Fell|髪・毛|头发与毛发|머리카락 & 털
+Leaves & foliage|ใบไม้|Feuilles et feuillage|Hojas y follaje|Folhas e folhagem|Blätter & Laub|葉・木々|树叶|잎 & 수풀
+Clouds|เมฆ|Nuages|Nubes|Nuvens|Wolken|雲|云|구름
+Stipple dots|จุดแต้ม|Pointillé|Puntillismo|Pontilhismo|Punktierung|点描|点画|점묘
+Soft glow|แสงเรืองนุ่ม|Lueur douce|Brillo suave|Brilho suave|Sanftes Leuchten|ソフトグロー|柔光|부드러운 빛
 Speed-paint video|วิดีโอสปีดเพนต์|Vidéo speed paint|Vídeo speed paint|Vídeo speed paint|Speedpaint-Video|スピードペイント動画|速绘视频|스피드페인트 영상
 Video length|ความยาววิดีโอ|Durée de la vidéo|Duración del vídeo|Duração do vídeo|Videolänge|動画の長さ|视频长度|영상 길이
 Shape|รูปทรง|Forme|Forma|Formato|Format|形|形状|모양
@@ -19588,7 +19672,7 @@ function init() {
   // Modules start in this order: a later module may hook or wrap what an earlier one built (see p00b_core).
   // Each starts on its own: one that fails is logged (window.__sfStartErrors) and the others still start.
   const STARTUP = [
-    loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installGpuMix, installAddonUI, installCustomP,       // core
+    loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installBrushPack, installGpuMix, installAddonUI, installCustomP,       // core
     installMultiDoc, installSession, installAutoSave, installMobile, installTouchBar, installWelcome, installTutorials, installUpdater, // documents, start
     installCloud, buildMenus,
     installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installKeys, installComicExport, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
