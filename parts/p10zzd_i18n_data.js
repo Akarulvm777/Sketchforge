@@ -426,6 +426,29 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Share video|แชร์วิดีโอ|Partager la vidéo|Compartir vídeo|Compartilhar vídeo|Video teilen|動画を共有|分享视频|영상 공유
+Shape tween (automatic in-betweens)|ทวีนรูปร่าง (สร้างภาพระหว่างกลางอัตโนมัติ)|Interpolation de forme (intervalles automatiques)|Interpolación de forma (intermedios automáticos)|Interpolação de forma (intermediários automáticos)|Form-Tween (automatische Zwischenbilder)|シェイプトゥイーン（自動中割り）|形状补间（自动中间帧）|모양 트윈 (자동 중간 그림)
+Make in-betweens|สร้างภาพระหว่างกลาง|Créer les intervalles|Crear intermedios|Criar intermediários|Zwischenbilder erstellen|中割りを作る|生成中间帧|중간 그림 만들기
+Brush pack|ชุดแปรง|Pack de pinceaux|Paquete de pinceles|Pacote de pincéis|Pinselpaket|ブラシパック|笔刷包|브러시 팩
+Inking|ตัดเส้น|Encrage|Entintado|Arte-final|Tuschen|ペン入れ|勾线|펜선
+Sketch|สเก็ตช์|Croquis|Boceto|Esboço|Skizze|スケッチ|草图|스케치
+Paint|ระบายสี|Peinture|Pintura|Pintura|Malen|ペイント|绘画|페인트
+Nature & FX|ธรรมชาติและเอฟเฟกต์|Nature et effets|Naturaleza y efectos|Natureza e efeitos|Natur & Effekte|自然・エフェクト|自然与特效|자연 & 효과
+Ink liner|ปากกาตัดเส้น|Feutre fin|Rotulador calibrado|Caneta nanquim|Fineliner|製図ペン|针管笔|라이너 펜
+Comic inker|ปากกาหมึกการ์ตูน|Encreur BD|Entintador de cómic|Arte-finalizador|Comic-Tuschefeder|コミックペン|漫画勾线笔|만화 펜선
+Sumi ink brush|พู่กันหมึกจีน|Pinceau à encre sumi|Pincel de tinta sumi|Pincel de tinta sumi|Sumi-Tuschepinsel|墨筆|墨笔|먹 붓
+HB pencil|ดินสอ HB|Crayon HB|Lápiz HB|Lápis HB|HB-Bleistift|HB鉛筆|HB铅笔|HB 연필
+Soft 6B pencil|ดินสอ 6B|Crayon gras 6B|Lápiz blando 6B|Lápis macio 6B|Weicher 6B-Bleistift|6B鉛筆|6B软铅笔|6B 연필
+Coloured pencil|ดินสอสี|Crayon de couleur|Lápiz de color|Lápis de cor|Buntstift|色鉛筆|彩色铅笔|색연필
+Gouache (mixes)|สีกวอช (ผสมสี)|Gouache (mélange)|Gouache (mezcla)|Guache (mistura)|Gouache (mischt)|ガッシュ（混色）|水粉（混色）|과슈 (혼색)
+Oil paint (mixes)|สีน้ำมัน (ผสมสี)|Peinture à l'huile (mélange)|Óleo (mezcla)|Tinta a óleo (mistura)|Ölfarbe (mischt)|油彩（混色）|油画（混色）|유화 (혼색)
+Dry brush|แปรงแห้ง|Brosse sèche|Pincel seco|Pincel seco|Trockenpinsel|ドライブラシ|干笔|드라이 브러시
+Ink wash|หมึกจาง|Lavis d'encre|Aguada de tinta|Aguada de nanquim|Tuschelavur|墨の淡彩|水墨晕染|먹 담채
+Hair & fur|ผมและขน|Cheveux et fourrure|Pelo y pelaje|Cabelo e pelos|Haare & Fell|髪・毛|头发与毛发|머리카락 & 털
+Leaves & foliage|ใบไม้|Feuilles et feuillage|Hojas y follaje|Folhas e folhagem|Blätter & Laub|葉・木々|树叶|잎 & 수풀
+Clouds|เมฆ|Nuages|Nubes|Nuvens|Wolken|雲|云|구름
+Stipple dots|จุดแต้ม|Pointillé|Puntillismo|Pontilhismo|Punktierung|点描|点画|점묘
+Soft glow|แสงเรืองนุ่ม|Lueur douce|Brillo suave|Brilho suave|Sanftes Leuchten|ソフトグロー|柔光|부드러운 빛
 Speed-paint video|วิดีโอสปีดเพนต์|Vidéo speed paint|Vídeo speed paint|Vídeo speed paint|Speedpaint-Video|スピードペイント動画|速绘视频|스피드페인트 영상
 Video length|ความยาววิดีโอ|Durée de la vidéo|Duración del vídeo|Duração do vídeo|Videolänge|動画の長さ|视频长度|영상 길이
 Shape|รูปทรง|Forme|Forma|Formato|Format|形|形状|모양

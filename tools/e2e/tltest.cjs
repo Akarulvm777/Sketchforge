@@ -59,6 +59,12 @@ const fs = require('fs');
   const sz = fs.statSync(out + '/tl.' + vid.suggestedFilename().split('.').pop()).size;
   check(`video exported: ${vid.suggestedFilename()} ${sz} bytes`, sz > 1000);
   check('speed-paint file name', /_speedpaint\./.test(vid.suggestedFilename()));
+  // 📤 Share video: the browser's share sheet gets the video file and a caption (navigator.share is mocked here)
+  await pg.evaluate(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = async d => { window.__shared = { name: d.files[0].name, size: d.files[0].size, text: d.text }; }; window.__sketchforge.scope('tlShareBtn()'); });
+  check('Share video button shown after export', await SF(() => !document.querySelector('#tlShare').hidden));
+  await pg.click('#tlShare'); await pg.waitForTimeout(300);
+  const sh = await SF(() => window.__shared);
+  check('share sheet gets the video and a caption: ' + JSON.stringify(sh), sh && /_speedpaint\./.test(sh.name) && sh.size > 1000 && /Inkvessa Draw/.test(sh.text));
   check('vertical shape remembered', await SF(() => JSON.parse(localStorage.getItem('sketchforge.tl.v1')).out.shape === 'vertical'));
   const vdim = await pg.evaluate(async src => { const v = document.createElement('video'); v.muted = true; v.src = src; await new Promise(r => { v.onloadedmetadata = r; v.onerror = r; setTimeout(r, 5000); }); return [v.videoWidth, v.videoHeight]; }, 'data:video/' + vid.suggestedFilename().split('.').pop() + ';base64,' + fs.readFileSync(out + '/tl.' + vid.suggestedFilename().split('.').pop()).toString('base64'));
   check('vertical video is 720×1280: ' + vdim, vdim[0] === 720 && vdim[1] === 1280 || vdim[0] === 0);

@@ -41,6 +41,26 @@ async function nativeSave(blob, name) {
     } catch (e2) { toast('Could not save the file: ' + (e2.message || e2)); }
   }
 }
+/* Share a file to other apps (TikTok, Instagram, Photos, messages…): the app's share plugin in the Android / iPad app,
+   otherwise the browser's share sheet (Web Share with files: iPad / iPhone Safari, Android Chrome). false = this
+   device cannot share files (most desktop browsers): the caller keeps the download. (3.12) */
+function canShareFiles(type = 'video/mp4') {
+  if (isNativeApp()) return !!(window.Capacitor.Plugins || {}).Share;
+  try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Blob(['x'], { type })], 'x' + (type === 'video/mp4' ? '.mp4' : '.webm'), { type })] })); } catch (e) { return false; }
+}
+async function shareFile(blob, name, text) {
+  if (isNativeApp()) {
+    const P = window.Capacitor.Plugins || {}, FS = P.Filesystem, SH = P.Share; if (!FS || !SH) return false;
+    const data = await new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+    const r = await FS.writeFile({ path: name, data, directory: 'CACHE' });
+    await SH.share({ title: name, text, url: r.uri, dialogTitle: 'Share ' + name });
+    return true;
+  }
+  const file = new File([blob], name, { type: blob.type || 'video/mp4' });
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false;
+  try { await navigator.share({ files: [file], title: name, text }); } catch (e) { if (e && e.name === 'AbortError') return true; throw e; } // AbortError = the person closed the share sheet
+  return true;
+}
 function installMobile() {
   const b = document.createElement('button'); b.id = 'btnMenu'; b.className = 'only-narrow'; b.textContent = '☰ Menu';
   b.onclick = openMobileMenu;
