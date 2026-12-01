@@ -4,6 +4,11 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.12: Brush pack, shape tweens and sharing
+- Brush pack: a new group in the tool palette with 15 ready-to-use brushes in 4 tabs. Inking: Ink liner, Comic inker, Sumi ink brush. Sketch: HB pencil, Soft 6B pencil, Coloured pencil. Paint: Gouache and Oil paint that mix with the colours under them, Dry brush, Ink wash. Nature & FX: Hair & fur, Leaves & foliage, Clouds, Stipple dots, Soft glow.
+- Shape tween (Animation › ✨ Shape tween): draw two drawings a few frames apart and the app draws every frame between them. On a vector layer the lines really change shape (a ball that moves and squashes); on a normal layer the drawings fade into each other. The in-betweens are normal drawings you can still change, and it is one undo step.
+- 📤 Share video: after exporting a speed-paint time-lapse, send it straight to TikTok, Instagram, Photos or a message (iPad, phones and the Android / iPad apps).
+
 ## 3.11: Speed-paint time-lapse videos
 - Time-lapse ▾ now makes speed-paint videos: new strokes fade in smoothly instead of jumping, at a steady 30 frames per second.
 - Choose the video shape: as recorded, vertical 9:16 for TikTok / Reels / Shorts, square 1:1 for Instagram, or wide 16:9 for YouTube. Empty space is filled with a soft blurred copy of your picture.

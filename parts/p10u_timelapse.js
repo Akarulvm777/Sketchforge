@@ -130,7 +130,7 @@ function tlUpdateBtn() {
   b.classList.toggle('rec', TL.on);
   b.title = TL.on ? 'Time-lapse is recording (' + ({ canvas: 'canvas only', view: 'workspace view', screen: 'whole screen' })[TL.mode] + '). Click to stop, ▾ for options / export.' : 'Time-lapse is off. Click to record, ▾ for options / export.';
 }
-function tlReset() { TL.gen++; TL.frames = []; clearTimeout(TL.vt); clearTimeout(TL.trail); tlUpdateBtn(); }
+function tlReset() { TL.gen++; TL.frames = []; TL.lastVideo = null; clearTimeout(TL.vt); clearTimeout(TL.trail); tlUpdateBtn(); }
 /* resolves once pending snapshots are stored (used by save and tests) */
 async function tlIdle() { await new Promise(r => setTimeout(r, 450)); await tlFlush(); }
 /* a pending snapshot is taken now instead of waiting for a pause (export / tests) */
@@ -247,7 +247,9 @@ async function tlExport(opts, prog) {
   for (let i = 0; i < fps * 2; i++) { await show(all.length - 1, all.length - 1, 0); await tick(++k); } // hold the final picture 2 s
   rec.stop(); await done;
   for (const x of bms.values()) x.close && x.close();
-  download(new Blob(chunks, { type: mime.split(';')[0] }), (state.name || 'Untitled').replace(/[^\w\- ]+/g, '_') + '_speedpaint.' + ext);
+  const blob = new Blob(chunks, { type: mime.split(';')[0] }), name = (state.name || 'Untitled').replace(/[^\w\- ]+/g, '_') + '_speedpaint.' + ext;
+  TL.lastVideo = { blob, name };
+  if (!o.noDownload) download(blob, name);
   return ext;
 }
 
@@ -276,7 +278,7 @@ function openTimelapse() {
       <label style="grid-template-columns:96px 1fr"><span></span><span><input type="checkbox" id="tlIntro"> show the finished picture first (1 s)</span></label>
       <label style="grid-template-columns:96px 1fr"><span></span><span><input type="checkbox" id="tlLabel"> show speed and app name <span class="muted" id="tlSpeedV"></span></span></label>
       <p class="muted small" id="tlProg" style="min-height:1.2em"></p>
-      <div class="dialog-actions"><button type="button" id="tlClear">Clear</button><button type="button" id="tlClose">Close</button><button type="button" id="tlGo" class="primary">Export video</button></div></form>`;
+      <div class="dialog-actions"><button type="button" id="tlClear">Clear</button><button type="button" id="tlClose">Close</button><button type="button" id="tlShare" hidden>📤 Share video</button><button type="button" id="tlGo" class="primary">Export video</button></div></form>`;
     document.body.appendChild(d);
     $('#tlSecs').oninput = () => { TL.out.secs = +$('#tlSecs').value; $('#tlSecsV').textContent = TL.out.secs + ' s'; tlSpeedInfo(); tlPrefsSave(); };
     $('#tlShape').onchange = e => { TL.out.shape = e.target.value; tlPrefsSave(); };
@@ -286,19 +288,29 @@ function openTimelapse() {
     $('#tlKeep').onchange = e => { TL.keep = e.target.checked; tlPrefsSave(); };
     $('#tlClear').onclick = () => { if (confirm('Delete the recorded time-lapse of this file?')) { tlReset(); tlDlgInfo(); $('#tlInfo').textContent = 'Cleared.'; } };
     $('#tlClose').onclick = () => d.close();
+    $('#tlShare').onclick = tlShare;
     $('#tlGo').onclick = async () => {
       $('#tlGo').disabled = true; exporting = true;
-      try { const ext = await tlExport({ secs: +$('#tlSecs').value }, $('#tlProg')); $('#tlProg').textContent = 'Done — saved as .' + ext; }
+      try { const ext = await tlExport({ secs: +$('#tlSecs').value }, $('#tlProg')); $('#tlProg').textContent = 'Done — saved as .' + ext + (tlCanShare() ? '. Press 📤 Share video to post it.' : ''); tlShareBtn(); }
       catch (e) { $('#tlProg').textContent = e.message; }
       exporting = false; $('#tlGo').disabled = false;
     };
   }
   $('#tlOn').checked = TL.on; $('#tlKeep').checked = TL.keep;
   $('#tlSecs').value = TL.out.secs; $('#tlSecsV').textContent = TL.out.secs + ' s'; $('#tlShape').value = TL.out.shape;
-  $('#tlSmooth').checked = TL.out.smooth; $('#tlIntro').checked = TL.out.intro; $('#tlLabel').checked = TL.out.label; $('#tlMode').value = TL.mode; $('#tlProg').textContent = '';
+  $('#tlSmooth').checked = TL.out.smooth; $('#tlIntro').checked = TL.out.intro; $('#tlLabel').checked = TL.out.label; $('#tlMode').value = TL.mode; $('#tlProg').textContent = ''; tlShareBtn();
   $('#tlMode').querySelector('[value=screen]').disabled = !tlScreenSupported();
   tlDlgInfo();
   d.showModal();
+}
+/* 📤 Share video (3.12): the last exported speed-paint video, to TikTok / Instagram / Photos… (shareFile, p10zy_mobile) */
+const tlCanShare = () => typeof canShareFiles === 'function' && canShareFiles(TL.lastVideo ? TL.lastVideo.blob.type : 'video/mp4');
+function tlShareBtn() { const b = $('#tlShare'); if (b) b.hidden = !(TL.lastVideo && tlCanShare()); }
+const TL_SHARE_TEXT = () => 'Drawn in Inkvessa Draw ✏️ #speedpaint #digitalart' + (typeof siteUrl === 'function' && siteUrl() ? ' ' + siteUrl() + '/' : '');
+async function tlShare() {
+  const v = TL.lastVideo; if (!v) return;
+  try { if (!(await shareFile(v.blob, v.name, TL_SHARE_TEXT()))) toast('This device cannot share files: the video was saved, post it from your files'); }
+  catch (e) { toast('Could not share: ' + (e.message || e)); }
 }
 function tlSpeedInfo() {
   const e = $('#tlSpeedV'); if (!e) return;
