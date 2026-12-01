@@ -311,7 +311,7 @@ function init() {
     installCloud, buildMenus,
     installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installKeys, installComicExport, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
     installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
-    installAnimPlus, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
+    installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installReset,    // 3D, reset
     installStartHub, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
     installPhysics, installPagesPanel, installColorSets, installBrushEditor, installToolAdvanced, installToolTune,

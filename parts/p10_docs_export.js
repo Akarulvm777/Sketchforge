@@ -159,7 +159,7 @@ async function buildDocObject(src, opts = {}) {
       phys: l.phys || undefined, mainPart: l.mainPart || undefined, vector: l.vector || undefined, textLayer: l.textLayer || undefined, adjust: l.adjust || undefined, fx: l.fx || undefined, chain: l.chain && l.chain.pts.length ? l.chain : undefined,
       swaps: l.swaps && l.swaps.length ? l.swaps.map(s => ({ id: s.id, name: s.name, data: enc(s.cel) })) : undefined,
       cels: Array.from(l.cels.entries()).sort((a, b) => a[0] - b[0]).map(([k, c]) => ({
-        k, ink: c._ink !== false, xf: c._xf || null, swap: c._swap || undefined, vec: c._vec && c._vec.length ? c._vec : undefined, text: c._text || undefined,
+        k, ink: c._ink !== false, xf: c._xf || null, swap: c._swap || undefined, vec: c._vec && c._vec.length ? c._vec : undefined, stw: c._stw ? 1 : undefined, text: c._text || undefined,
         data: c._ink === false ? null : enc(c)
       }))
     }))
@@ -221,6 +221,7 @@ async function openDocumentFile(file) {
         if (cd.xf) c._xf = { ...IDENT, ...cd.xf };
         if (cd.swap) c._swap = cd.swap;
         if (cd.vec) c._vec = cd.vec;
+        if (cd.stw) c._stw = 1;
         if (cd.text) c._text = cd.text;
         if (cd.face && faceRests[cd.face.r]) { c._face = { rest: faceRests[cd.face.r], v: cd.face.v || {} }; if (cd.face.auto) c._face.auto = true; c._sv = 1; c._face.sv = 1; }
         if (cd.pup && pupRests[cd.pup.r]) c._pup = { rest: pupRests[cd.pup.r], pins: cd.pup.pins, cur: cd.pup.cur };

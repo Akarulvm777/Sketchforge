@@ -131,6 +131,25 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'shape tween (stwResample, stwAlign, stwLerpLine, stwFrames)': () => {
+    const r = stwResample([[0, 0, 0], [10, 0, 1]], 5);
+    if (r.length !== 5 || r[2][0] !== 5 || Math.abs(r[2][2] - 0.5) > 1e-9) return 'resample ' + JSON.stringify(r);
+    const L = stwResample([[0, 0, 1], [10, 0, 1], [10, 10, 1]], 3); if (Math.abs(L[1][0] - 10) > 1e-9 || Math.abs(L[1][1]) > 1e-9) return 'resample corner';
+    const a = stwResample([[0, 0, 1], [100, 0, 1]], 9), b = stwAlign(a, stwResample([[100, 50, 1], [0, 50, 1]], 9));
+    if (b[0][0] !== 0) return 'open line not turned round';
+    if (stwAlign(a, stwResample([[500, 300, 1], [600, 300, 1]], 9))[0][0] !== 500) return 'a moved open line keeps its direction';
+    const circ = (cx, r, n, rev) => { const p = []; for (let i = 0; i <= n; i++) { const t = (rev ? -1 : 1) * i / n * Math.PI * 2 + (rev ? 1 : 0); p.push([cx + r * Math.cos(t), r * Math.sin(t), 1]); } return p; };
+    const ca = stwResample(circ(0, 50, 40), 21), cb = stwAlign(ca, stwResample(circ(0, 80, 40, true), 21));
+    if (!stwClosed(ca) || Math.sign(stwArea(cb.slice(0, -1))) !== Math.sign(stwArea(ca.slice(0, -1))) || Math.hypot(cb[0][0] - 80, cb[0][1]) > 20) return 'closed loop alignment';
+    const cm = stwAlign(ca, stwResample(circ(0, 80, 40).map(p => [p[0] + 400, p[1] + 300, 1]), 21)); if (Math.hypot(cm[0][0] - 480, cm[0][1] - 300) > 20) return 'moved loop starts on the same side: ' + cm[0];
+    const s = { size: 10, opacity: 1 }, A = [{ s, color: '#000000', pts: [[0, 0, 1], [100, 0, 1]] }], B = [{ s: { size: 20, opacity: 1 }, color: '#ff0000', pts: [[0, 100, 1], [100, 100, 1]] }];
+    const m = stwLerpLine(A[0], B[0], 0.5);
+    if (Math.abs(m.pts[0][1] - 50) > 1e-6 || m.s.size !== 15 || m.color !== '#800000') return 'half way ' + JSON.stringify([m.pts[0], m.s.size, m.color]);
+    const F = stwFrames(A, B, 4); if (F.length !== 3 || Math.abs(F[0][0].pts[0][1] - 25) > 1e-6) return 'frames';
+    const G = stwFrames(A, B.concat([{ s, color: '#000', pts: [[50, 50, 1], [60, 50, 1]] }]), 2);
+    if (G[0].length !== 2 || G[0][1].pts[0][0] <= 50 || G[0][1].s.size >= 10) return 'a line with no partner grows from its centre';
+    return Math.abs(stwFrames(A, B, 4, 60)[0][0].pts[0][1] - 25) > 5 || 'ease changes the spacing';
+  },
   'speed-paint plan (tlPlan, tlRealMs, tlSpeedText, tlFit)': () => {
     const p = tlPlan(5, 9, true);
     if (p.length !== 9 || p[0].a !== 0 || p[0].t !== 0 || p[8].a !== 4 || p[4].a !== 2 || p[4].t !== 0) return 'plan ends / middle';
