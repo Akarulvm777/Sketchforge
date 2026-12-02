@@ -73,6 +73,7 @@ function csMenu(e) {
     ['Add the main colour', () => csAdd()], ['Add the sub colour', () => csAdd(state.color2)], ['Add every colour of the history', () => { const s = csSet(); for (const c of state.recent || []) if (!s.colors.includes(c)) s.colors.push(c); csSave(); renderColorSets(); }],
     [csRemoving ? '✓ Done removing' : 'Remove colours (tap a swatch)…', () => { csRemoving = !csRemoving; renderColorSets(); if (csRemoving) toast('Tap the colours to remove, then ⋯ › Done removing', 2500); }],
     ['Sort by colour', () => { const s = csSet(); s.colors.sort((a, b) => { const A = hexToHsv(a), B = hexToHsv(b); return (A.s < 0.08) - (B.s < 0.08) || A.h - B.h || B.v - A.v; }); csSave(); renderColorSets(); }], '-',
+    ['🖼 Colours from a picture…', () => CMD.colorsFromImage && CMD.colorsFromImage()],
     ['Export this set (.sfcolors)', csExport], ['Import colour sets (.sfcolors, .gpl)…', csImport], '-',
     ['Clear the history', () => { state.recent = []; chSave(); renderColorSets(); }]
   ]);

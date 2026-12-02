@@ -131,6 +131,16 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'colours from a picture (paletteFromPixels)': () => {
+    const mk = cols => { const d = []; for (const [c, n] of cols) for (let i = 0; i < n; i++) d.push(...c, 255); return d; };
+    const p = paletteFromPixels(mk([[[255, 0, 0], 50], [[250, 5, 5], 20], [[0, 0, 255], 40], [[255, 255, 255], 30]]), 3);
+    if (p.length !== 3) return 'three colours: ' + p;
+    const near = (h, rgb) => { const c = hexToRgb(h); return Math.abs(c[0] - rgb[0]) + Math.abs(c[1] - rgb[1]) + Math.abs(c[2] - rgb[2]) < 20; };
+    if (!p.some(h => near(h, [253, 2, 2])) || !p.some(h => near(h, [0, 0, 255])) || !p.some(h => near(h, [255, 255, 255]))) return 'groups: ' + p;
+    if (paletteFromPixels([0, 0, 0, 0, 10, 10, 10, 0], 4).length !== 0) return 'transparent pixels ignored';
+    if (paletteFromPixels(mk([[[10, 20, 30], 5]]), 8).join() !== '#0a141e') return 'one colour only';
+    return paletteFromPixels(mk([[[255, 0, 0], 50], [[0, 0, 255], 40]]), 2).join() === paletteFromPixels(mk([[[255, 0, 0], 50], [[0, 0, 255], 40]]), 2).join() || 'same result every time';
+  },
   'shape tween (stwResample, stwAlign, stwLerpLine, stwFrames)': () => {
     const r = stwResample([[0, 0, 0], [10, 0, 1]], 5);
     if (r.length !== 5 || r[2][0] !== 5 || Math.abs(r[2][2] - 0.5) > 1e-9) return 'resample ' + JSON.stringify(r);
