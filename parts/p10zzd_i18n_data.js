@@ -426,6 +426,10 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Colours from a picture|สีจากรูปภาพ|Couleurs d'une image|Colores de una imagen|Cores de uma imagem|Farben aus einem Bild|画像から色を取る|从图片取色|그림에서 색 가져오기
+Choose a picture|เลือกรูปภาพ|Choisir une image|Elegir una imagen|Escolher uma imagem|Bild auswählen|画像を選ぶ|选择图片|그림 선택
+Use my drawing|ใช้ภาพวาดของฉัน|Utiliser mon dessin|Usar mi dibujo|Usar meu desenho|Meine Zeichnung verwenden|自分の絵を使う|使用我的画|내 그림 사용
+Make the colour set|สร้างชุดสี|Créer le jeu de couleurs|Crear el juego de colores|Criar o conjunto de cores|Farbset erstellen|カラーセットを作る|创建颜色组|색상 세트 만들기
 Share video|แชร์วิดีโอ|Partager la vidéo|Compartir vídeo|Compartilhar vídeo|Video teilen|動画を共有|分享视频|영상 공유
 Shape tween (automatic in-betweens)|ทวีนรูปร่าง (สร้างภาพระหว่างกลางอัตโนมัติ)|Interpolation de forme (intervalles automatiques)|Interpolación de forma (intermedios automáticos)|Interpolação de forma (intermediários automáticos)|Form-Tween (automatische Zwischenbilder)|シェイプトゥイーン（自動中割り）|形状补间（自动中间帧）|모양 트윈 (자동 중간 그림)
 Make in-betweens|สร้างภาพระหว่างกลาง|Créer les intervalles|Crear intermedios|Criar intermediários|Zwischenbilder erstellen|中割りを作る|生成中间帧|중간 그림 만들기

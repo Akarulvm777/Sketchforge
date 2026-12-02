@@ -131,6 +131,7 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
   'colours from a picture (paletteFromPixels)': () => {
     const mk = cols => { const d = []; for (const [c, n] of cols) for (let i = 0; i < n; i++) d.push(...c, 255); return d; };
     const p = paletteFromPixels(mk([[[255, 0, 0], 50], [[250, 5, 5], 20], [[0, 0, 255], 40], [[255, 255, 255], 30]]), 3);

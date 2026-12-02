@@ -16142,6 +16142,82 @@ function installSpeedCheck() {
   if (H && !H[1].some(x => Array.isArray(x) && x[1] === 'speedCheck')) H[1].push(['⏱ Speed check (find what is slow)', 'speedCheck']);
 }
 
+/* ---------- History panel (3.13, Window › 🕘 History, Ctrl+Shift+H) ----------
+   A small floating window (like the reference window) listing the undo steps of the current file, oldest at the top:
+   "Start", then each step with its name (the menu command used just before it, else the tool: "G-pen", "Fill"…) and
+   time; the steps that were undone stay below in grey. Tapping a row undoes / redoes until that step is the last
+   one done (histJumpPlan, pure). Names are given in pushHistory (wrapped): entry.label / entry.at. */
+const HIST = { cmd: null, cmdAt: 0 };
+/* pure: how many undo (< 0) or redo (> 0) steps take the history from `done` steps to `target` steps */
+const histJumpPlan = (done, target, redoCount) => clamp(target, 0, done + redoCount) - done;
+function histCmdName(id) {
+  for (const m of MENUS) for (const it of m[1]) if (Array.isArray(it) && it[1] === id) return String(it[0]).replace(/…$/, '');
+  return id;
+}
+function histLabel() {
+  if (HIST.cmd && performance.now() - HIST.cmdAt < 1500) return histCmdName(HIST.cmd);
+  const d = TOOLDEF[state.tool];
+  return d ? d.name : 'Change';
+}
+function histEl() {
+  let w = $('#histWin'); if (w) return w;
+  w = document.createElement('div'); w.id = 'histWin'; w.className = 'refwin histwin'; w.hidden = true;
+  w.innerHTML = `<div class="refhead"><b>🕘 History</b><span style="flex:1"></span><button type="button" data-a="close" title="Close">✕</button></div>
+    <div class="histlist"></div><p class="muted small histhint">Tap a step to go back to it. Undone steps stay in grey until you draw again.</p>`;
+  document.body.appendChild(w);
+  const box = prefs.json('histwin.v1', null);
+  if (box) Object.assign(w.style, { left: clamp(box.x, 0, innerWidth - 120) + 'px', top: clamp(box.y, 0, innerHeight - 80) + 'px' });
+  w.querySelector('[data-a=close]').onclick = () => histShow(false);
+  const head = w.querySelector('.refhead');
+  head.onpointerdown = e => { if (e.target.closest('button')) return; const r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top; head.setPointerCapture(e.pointerId);
+    head.onpointermove = ev => { w.style.left = clamp(ev.clientX - ox, 0, innerWidth - 80) + 'px'; w.style.top = clamp(ev.clientY - oy, 0, innerHeight - 40) + 'px'; };
+    head.onpointerup = () => { head.onpointermove = null; const r2 = w.getBoundingClientRect(); prefs.setJson('histwin.v1', { x: Math.round(r2.left), y: Math.round(r2.top) }); }; };
+  w.querySelector('.histlist').onclick = e => { const row = e.target.closest('[data-i]'); if (row) histJump(+row.dataset.i); };
+  return w;
+}
+function histRender() {
+  const w = $('#histWin'); if (!w || w.hidden) return;
+  const U = history.undo, R = history.redo, t = d => d ? new Date(d).toTimeString().slice(0, 5) : '';
+  const row = (i, label, at, cls) => `<button type="button" class="histrow ${cls}" data-i="${i}"><span>${escHtml(label)}</span><small>${t(at)}</small></button>`;
+  let h = row(0, 'Start', 0, U.length === 0 ? 'cur' : '');
+  U.forEach((e, i) => { h += row(i + 1, e.label || 'Change', e.at, i === U.length - 1 ? 'cur' : ''); });
+  for (let i = R.length - 1, n = U.length + 1; i >= 0; i--, n++) h += row(n, R[i].label || 'Change', R[i].at, 'undone');
+  const list = w.querySelector('.histlist'); list.innerHTML = h;
+  const cur = list.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+}
+function histJump(target) {
+  if (busy() || exporting) return;
+  let n = histJumpPlan(history.undo.length, target, history.redo.length);
+  while (n < 0) { undo(); n++; }
+  while (n > 0) { redo(); n--; }
+  histRender();
+}
+function histShow(on) {
+  const w = histEl(); w.hidden = on === undefined ? !w.hidden : !on;
+  histRender();
+}
+function installHistoryPanel() {
+  // remember the last menu command, to name the step it makes
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cmd]'); if (b) { HIST.cmd = b.dataset.cmd; HIST.cmdAt = performance.now(); } }, true);
+  const p0 = pushHistory; pushHistory = function (entry) {
+    if (entry && !entry.label) { entry.label = histLabel(); entry.at = Date.now(); }
+    const out = p0.apply(this, arguments); histRender(); return out;
+  };
+  for (const name of ['undo', 'redo']) {
+    const f0 = name === 'undo' ? undo : redo;
+    const f = function () { const out = f0.apply(this, arguments); histRender(); return out; };
+    if (name === 'undo') undo = f; else redo = f;
+  }
+  CMD.undo = undo; CMD.redo = redo; // the command table kept the old functions
+  hookAfter('refreshAll', histRender, 40); // another file / tab: its own steps
+  CMD.historyPanel = () => histShow();
+  const W = MENUS.find(m => m[0] === 'Window');
+  if (W && !W[1].some(x => Array.isArray(x) && x[1] === 'historyPanel')) W[1].push(['🕘 History', 'historyPanel', 'Ctrl+Shift+H']);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'h' && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || '')) && !e.target.isContentEditable) { e.preventDefault(); histShow(); }
+  });
+}
+
 /* ---------- Colour sets (favourite colours) and colour history ----------
    As many named sets as you like (Basic, Skin, Hair…): add the main colour, tap to use, right-click / long-press or
    "Remove colours" to take one out. History = the last colours you painted with, kept between sessions. */
@@ -17187,6 +17263,8 @@ const HELP_TIPS = [
   { q: 'auto save autosave automatic save every 5 minutes lost work backup save file keep saving', t: 'Auto-save', x: 'Every 5 minutes, when you are not drawing, your file saves itself. Save once with File › Save (Ctrl+S): in Chrome / Edge / the desktop app it asks where, then that same file stays up to date. File › ⏱ Auto-save turns it on / off; Auto-save settings… changes the minutes.', a: [['cmd', 'save', 'Save'], ['cmd', 'autoSaveMin', 'Auto-save settings…']] },
   { q: 'hair cloth bones chain bend flow spine skirt cape ribbon tail physics wave wind long hair strand bone chain', t: 'Hair & cloth bones (bend and flow)', x: 'Bone group › Hair & cloth: put the hair / cape on its own layer linked to the body, click points from where it is attached to its tip. When the body moves, the drawing bends along the bones, lags, swings and settles. Settings like Spine physics: inertia, strength, damping, mass, gravity, wind, mix. Pose them too (Pose bones, or Bone: pose): each pose is a key and the physics stays on top. Try the practice model first.', a: [['tool', 'bonechain', 'Hair & cloth bones'], ['cmd', 'chainPractice', 'Practice model'], ['tut', 'gravity', 'Tutorial']] },
   { q: 'gravity physics hair cloth tail swing bounce secondary motion spine flow wind main part root bone rig easy', t: 'Gravity bones (hair, cloth) and the main part', x: 'Rig a character with the Bone tool, then: select the body and use Animation › 🦴 Make main part — every free part follows it, so moving the body moves everyone. Select the hair (or cloth, tail, ears) and use Animation › 🌬 Gravity bone…: it swings by itself when the part it hangs from moves, then settles (soft ↔ stiff, bounce, gravity). Its joint is its pivot. [[cmd:mainPart|Make main part]] [[cmd:physBone|Gravity bone…]]' },
+  { q: 'history panel steps list undo many go back earlier version jump historique', t: 'History panel', x: 'Window › 🕘 History (Ctrl+Shift+H) lists every step of this file. Tap an older step to go back to it; the undone steps stay in grey, tap one to come forward again.', a: [['cmd', 'historyPanel', 'Open History']] },
+  { q: 'colours from picture image photo palette extract colors from artwork colour set', t: 'Colours from a picture', x: 'Colour panel ⋯ › 🖼 Colours from a picture: choose a photo or artwork (or your drawing) and its main colours become a new colour set.', a: [['cmd', 'colorsFromImage', 'Colours from a picture…']] },
   { q: 'shape tween in between inbetween in-betweens morph auto frames squash ball change shape interpolation intervalles', t: 'Shape tween (automatic in-betweens)', x: 'Draw a drawing, leave some empty frames, draw the next drawing. Go back to the first one and choose Animation › ✨ Shape tween: every frame between them is drawn for you. On a vector layer the lines change shape (draw the lines of both drawings in the same order); on a normal layer the drawings fade into each other.', a: [['cmd', 'shapeTween', 'Shape tween…'], ['cmd', 'newVectorLayer', 'New vector layer']] },
   { q: 'brush pack new brushes ink liner comic inker sumi pencil hb 6b coloured pencil gouache oil mix dry brush ink wash hair fur leaves foliage tree clouds stipple dots glow light', t: 'Brush pack', x: 'The Brush pack group in the tool palette has 15 ready-to-use brushes in 4 tabs: Inking (Ink liner, Comic inker, Sumi ink brush), Sketch (HB, soft 6B and coloured pencils), Paint (Gouache and Oil paint that mix with the colours under them, Dry brush, Ink wash) and Nature & FX (Hair & fur, Leaves & foliage, Clouds, Stipple dots, Soft glow).', a: [['tool', 'inkliner', 'Ink liner'], ['tool', 'gouachemix', 'Gouache (mixes)'], ['tool', 'foliage', 'Leaves & foliage']] },
   { q: 'two colour colors brush outline glow neon main sub colour border edge marker halo', t: 'Two-colour brushes (outline, glow)', x: 'Pen group › Outline marker paints the main colour inside and the sub colour (the second colour square) as an outline; Neon glow pen adds a soft sub-colour glow around the main colour. Any round brush can do it: Tool Property › Two colours (also in the brush editor ⚙). [[tool:outlinemarker|Outline marker]] [[tool:neonpen|Neon glow pen]]' },
@@ -19460,6 +19538,10 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Colours from a picture|สีจากรูปภาพ|Couleurs d'une image|Colores de una imagen|Cores de uma imagem|Farben aus einem Bild|画像から色を取る|从图片取色|그림에서 색 가져오기
+Choose a picture|เลือกรูปภาพ|Choisir une image|Elegir una imagen|Escolher uma imagem|Bild auswählen|画像を選ぶ|选择图片|그림 선택
+Use my drawing|ใช้ภาพวาดของฉัน|Utiliser mon dessin|Usar mi dibujo|Usar meu desenho|Meine Zeichnung verwenden|自分の絵を使う|使用我的画|내 그림 사용
+Make the colour set|สร้างชุดสี|Créer le jeu de couleurs|Crear el juego de colores|Criar o conjunto de cores|Farbset erstellen|カラーセットを作る|创建颜色组|색상 세트 만들기
 Share video|แชร์วิดีโอ|Partager la vidéo|Compartir vídeo|Compartilhar vídeo|Video teilen|動画を共有|分享视频|영상 공유
 Shape tween (automatic in-betweens)|ทวีนรูปร่าง (สร้างภาพระหว่างกลางอัตโนมัติ)|Interpolation de forme (intervalles automatiques)|Interpolación de forma (intermedios automáticos)|Interpolação de forma (intermediários automáticos)|Form-Tween (automatische Zwischenbilder)|シェイプトゥイーン（自動中割り）|形状补间（自动中间帧）|모양 트윈 (자동 중간 그림)
 Make in-betweens|สร้างภาพระหว่างกลาง|Créer les intervalles|Crear intermedios|Criar intermediários|Zwischenbilder erstellen|中割りを作る|生成中间帧|중간 그림 만들기
@@ -19923,7 +20005,7 @@ function init() {
     loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installBrushPack, installGpuMix, installAddonUI, installCustomP,       // core
     installMultiDoc, installSession, installAutoSave, installMobile, installTouchBar, installWelcome, installTutorials, installUpdater, // documents, start
     installCloud, buildMenus,
-    installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installKeys, installComicExport, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
+    installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installHistoryPanel, installKeys, installComicExport, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
     installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
     installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installReset,    // 3D, reset
