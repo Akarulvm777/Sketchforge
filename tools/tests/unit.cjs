@@ -131,6 +131,22 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'animated stickers (zlibStore, pngRows, apngBuild, webpChunks, webpAnimBuild)': () => {
+    const raw = new Uint8Array(70000).map((_, i) => i & 255), z = zlibStore(raw);
+    if (z[0] !== 0x78 || z.length !== 2 + raw.length + 2 * 5 + 4 || z[2] !== 0 || z[2 + 5 + 65535] !== 1) return 'stored blocks';
+    const rows = pngRows(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]), 1, 2); if (rows.join() !== '0,1,2,3,4,0,5,6,7,8') return 'rows ' + rows;
+    const a = apngBuild([zlibStore(pngRows(new Uint8Array(16), 2, 2)), zlibStore(pngRows(new Uint8Array(16), 2, 2))], 2, 2, 83);
+    const txt = String.fromCharCode(...a);
+    if (a[1] !== 80 || !/IHDR/.test(txt) || !/acTL/.test(txt) || (txt.match(/fcTL/g) || []).length !== 2 || (txt.match(/fdAT/g) || []).length !== 1 || !/IEND$/.test(txt.slice(0, -4))) return 'apng chunks';
+    const i = txt.indexOf('acTL'); if (a[i + 7] !== 2) return 'frame count';
+    const j = txt.indexOf('fdAT'); if (a[j + 7] !== 2) return 'sequence number of fdAT';
+    const still = [82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 76, 3, 0, 0, 0, 9, 9, 9, 0];
+    const ch = webpChunks(new Uint8Array(still)); if (ch.length !== 1 || ch[0][0] !== 'VP8L' || ch[0][1].length !== 12) return 'webp chunks';
+    const w = webpAnimBuild([{ chunks: ch }, { chunks: ch }], 300, 200, 100), wt = String.fromCharCode(...w);
+    if (wt.slice(0, 4) !== 'RIFF' || wt.slice(8, 12) !== 'WEBP' || wt.slice(12, 16) !== 'VP8X' || (wt.match(/ANMF/g) || []).length !== 2 || !/ANIM/.test(wt)) return 'animated webp chunks';
+    const size = w[4] | (w[5] << 8) | (w[6] << 16); if (size !== w.length - 8) return 'RIFF size';
+    return (w[24] | (w[25] << 8)) + 1 === 300 || 'canvas width';
+  },
   'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
   'colours from a picture (paletteFromPixels)': () => {
     const mk = cols => { const d = []; for (const [c, n] of cols) for (let i = 0; i < n; i++) d.push(...c, 255); return d; };
