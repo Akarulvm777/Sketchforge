@@ -426,6 +426,12 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Starter templates|เทมเพลตเริ่มต้น|Modèles de départ|Plantillas de inicio|Modelos iniciais|Startvorlagen|スターターテンプレート|入门模板|시작 템플릿
+Bouncing ball|ลูกบอลเด้ง|Balle qui rebondit|Pelota que rebota|Bola quicando|Hüpfender Ball|弾むボール|弹跳球|튀는 공
+4-panel comic|การ์ตูน 4 ช่อง|BD en 4 cases|Cómic de 4 viñetas|Tirinha de 4 quadros|4-Panel-Comic|4コマ漫画|四格漫画|4컷 만화
+Sticker sheet|แผ่นสติกเกอร์|Planche d'autocollants|Hoja de stickers|Folha de adesivos|Stickerbogen|ステッカーシート|贴纸页|스티커 시트
+Character turnaround|ภาพตัวละครหลายมุม|Turnaround de personnage|Vista de personaje en giro|Turnaround de personagem|Charakter-Turnaround|キャラクター三面図|角色转面图|캐릭터 턴어라운드
+Speed paint (vertical)|สปีดเพนต์ (แนวตั้ง)|Speed paint (vertical)|Speed paint (vertical)|Speed paint (vertical)|Speedpaint (hochkant)|スピードペイント（縦）|速绘（竖屏）|스피드페인트 (세로)
 Animated sticker (PNG, transparent)|สติกเกอร์เคลื่อนไหว (PNG, โปร่งใส)|Sticker animé (PNG, transparent)|Sticker animado (PNG, transparente)|Figurinha animada (PNG, transparente)|Animierter Sticker (PNG, transparent)|アニメーションステッカー（PNG・透過）|动态贴纸（PNG，透明）|움직이는 스티커 (PNG, 투명)
 Animated sticker (WebP, transparent)|สติกเกอร์เคลื่อนไหว (WebP, โปร่งใส)|Sticker animé (WebP, transparent)|Sticker animado (WebP, transparente)|Figurinha animada (WebP, transparente)|Animierter Sticker (WebP, transparent)|アニメーションステッカー（WebP・透過）|动态贴纸（WebP，透明）|움직이는 스티커 (WebP, 투명)
 Colours from a picture|สีจากรูปภาพ|Couleurs d'une image|Colores de una imagen|Cores de uma imagem|Farben aus einem Bild|画像から色を取る|从图片取色|그림에서 색 가져오기

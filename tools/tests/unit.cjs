@@ -147,6 +147,11 @@ const TESTS = {
     const size = w[4] | (w[5] << 8) | (w[6] << 16); if (size !== w.length - 8) return 'RIFF size';
     return (w[24] | (w[25] << 8)) + 1 === 300 || 'canvas width';
   },
+  'starter templates geometry (tplPanels, tplEllipse)': () => {
+    const P = tplPanels(1200, 3600, 4, 80, 50);
+    if (P.length !== 4 || P[0].y !== 80 || Math.abs(P[3].y + P[3].h - 3520) > 1e-6 || P[1].y - (P[0].y + P[0].h) !== 50 || P[0].w !== 1040) return 'panels ' + JSON.stringify(P[3]);
+    const E = tplEllipse(10, 20, 5, 3, 8); return E.length === 9 && E[0][0] === 15 && Math.abs(E[2][1] - 23) < 1e-9 && stwClosed(E) || 'ellipse';
+  },
   'speed check parts (speedTop)': () => speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2) === 'b 300 · a 10' && speedTop({}) === '—' || speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2),
   'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
   'colours from a picture (paletteFromPixels)': () => {
