@@ -4,6 +4,11 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.14: Starter templates and a 3D pose library
+- Starter templates on the Home screen (and File › Template): a bouncing-ball animation ready to play, a 4-panel comic, a sticker sheet, a character turnaround sheet (front, 3/4, side, back with height lines) and a vertical speed-paint page with time-lapse recording on. Help lines sit on a Guide layer that is never exported.
+- 3D pose library: 22 more poses for the 3D model in groups (Everyday, Action, Sitting & low, Manga): wave, hands on hips, arms crossed, punch, kick, jump, crouch, hero landing, ninja run and more.
+- ⇋ Mirror pose swaps left and right; ＋ Save my pose keeps your own poses for next time.
+
 ## 3.13: Faster pen lift, history panel, stickers, colours from a picture
 - Lifting the pen after a stroke is much faster (7× in our tests; the iPad froze for over a second): the Tool Property panel is no longer rebuilt after every stroke, and texture previews are kept instead of redrawn.
 - Help › ⏱ Speed check now also shows which parts of drawing and of the pen lift take the time, to find the last slow spots on your device.

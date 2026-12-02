@@ -1385,3 +1385,8 @@ body.hub-open #menubar { z-index: 9002; }
 .histrow.cur { background: var(--accent, #e0a06a); color: #111; }
 .histrow.undone { opacity: .45; }
 .histhint { margin: 0; padding: 4px 8px 8px; }
+
+/* 3D pose library (p10yf) */
+#m3dPoses .posegrp { flex-basis: 100%; font-size: 11px; opacity: .65; margin: 6px 0 0; text-transform: uppercase; letter-spacing: .04em; }
+#m3dPoses .posedel { padding: 2px 6px; opacity: .7; }
+#m3dPoses .posetools { flex-basis: 100%; display: flex; gap: 6px; margin-top: 6px; }

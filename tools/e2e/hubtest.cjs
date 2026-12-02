@@ -14,9 +14,9 @@ const H = require('./harness.cjs');
   await pg.evaluate(() => { const SF = window.__sketchforge; SF.newDocument(400, 300, 1, 12, false, 'Fox sketch'); SF.CMD.layerAdd(); const g = SF.activeLayer().cels.get(0).getContext('2d'); g.fillStyle = '#d60'; g.fillRect(50, 50, 200, 120); });
   await Promise.all([pg.waitForEvent('download'), pg.evaluate(() => window.__sketchforge.CMD.save())]); await pg.waitForTimeout(1500);
   await pg.evaluate(() => window.__sketchforge.CMD.startHub()); await pg.waitForTimeout(1200);
-  const hub = await pg.evaluate(() => { const H = document.querySelector('#startHub'); return { shown: !H.hidden, files: [...H.querySelectorAll('.hub-file b')].map(b => b.textContent), news: H.querySelectorAll('.hub-news').length, learn: H.querySelectorAll('.hub-learn').length, newCards: H.querySelectorAll('.hub-new button').length, thumb: !!H.querySelector('.hub-file img') }; });
+  const hub = await pg.evaluate(() => { const H = document.querySelector('#startHub'); return { shown: !H.hidden, files: [...H.querySelectorAll('.hub-file b')].map(b => b.textContent), news: H.querySelectorAll('.hub-news').length, learn: H.querySelectorAll('.hub-learn').length, newCards: H.querySelectorAll('.hub-new:not(.hub-tpl) button').length, tpl: H.querySelectorAll('.hub-tpl button').length, thumb: !!H.querySelector('.hub-file img') }; });
   console.log('     ' + JSON.stringify(hub));
-  check('File › Start screen opens it, with new-file cards, What\'s new and Learn', hub.shown && hub.newCards === 5 && hub.news >= 1 && hub.learn >= 6);
+  check('File › Start screen opens it, with new-file cards, What\'s new and Learn', hub.shown && hub.newCards === 5 && hub.tpl === 5 && hub.news >= 1 && hub.learn >= 6);
   check('Continue drawing shows the saved file with a picture', hub.files.includes('Fox sketch') && hub.thumb);
   for (const v of ['projects', 'learn', 'community', 'home']) { await pg.evaluate(v => document.querySelector(`#startHub .hub-rail [data-v="${v}"]`).click(), v); await pg.waitForTimeout(300); }
   check('every page of the start screen opens (Projects, Learn, Community, Home)', await pg.evaluate(() => document.querySelector('#startHub .hub-rail [data-v="home"]').classList.contains('on')));
