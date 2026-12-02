@@ -489,7 +489,7 @@ function finishDirect(st, b) {
   t.cel._ink = true;
   clearBuffers(st);
   pushHistory(celEntry(t, b, crop(snapCanvas, b), crop(t.cel, b)));
-  afterEdit();
+  afterEdit(true);
 }
 function registerExtraTools() {
   IC.blend = '<path d="M12 3c3.5 4.5 6 7.3 6 10.5A6 6 0 0 1 6 13.5C6 10.3 8.5 7.5 12 3z"/><path d="M9 14a3 3 0 0 0 3 3" opacity=".7"/>';

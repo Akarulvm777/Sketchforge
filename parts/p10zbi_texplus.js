@@ -95,7 +95,15 @@ function texDerivedId(id, s) {
   return key;
 }
 /* a small picture of a texture (dark = paint) for Tool Property */
+/* the swatch picture is made once per texture / look and copied after (it was redrawn on every Tool Property rebuild) */
+const TEX_SWATCHES = new Map();
 function texSwatch(id, s) {
+  const key = [texDerivedId(id, s || {}), (s && s.texScale) || 1, (s && s.texRot) || 0].join('|');
+  let m = TEX_SWATCHES.get(key);
+  if (!m) { m = texSwatchMake(id, s); if (TEX_SWATCHES.size > 40) TEX_SWATCHES.clear(); TEX_SWATCHES.set(key, m); }
+  const c = makeCanvas(m.width, m.height); c.getContext('2d').drawImage(m, 0, 0); return c;
+}
+function texSwatchMake(id, s) {
   const N = TEX_N, src = texBaseFor(texDerivedId(id, s || {})), c = makeCanvas(150, 30), g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 150, 30);
   const t = makeCanvas(N, N), tg = t.getContext('2d'), im = tg.createImageData(N, N), v = src._vals;

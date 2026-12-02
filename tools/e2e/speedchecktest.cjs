@@ -18,6 +18,8 @@ const path = require('path');
   await pg.click('#speedBadge [data-a=show]');
   const txt = await pg.evaluate(() => document.querySelector('#speedDlg').textContent);
   check('results table with tools and device details', /G-pen/.test(txt) && /Textured pen/.test(txt) && /page 1200×800/.test(txt) && /Screen FPS/.test(txt));
+  check('pen lift / drawing parts and screen time are listed', /Pen lift parts \(ms/.test(txt) && /Drawing parts \(ms/.test(txt) && /Screen after pen lift/.test(txt));
+  check('a brush stroke does not rebuild Tool Property (it made the pen lift slow on iPad)', (await S("SPEED.parts.lift.refreshProps || 0")) === 0 && (await S("Object.keys(SPEED.parts.lift).length")) > 0);
   await pg.screenshot({ path: path.join(out, 'speedcheck.png') });
   await pg.click('#speedDlg [data-a=close]'); await pg.click('#speedBadge [data-a=stop]');
   await S("selectTool('pen')"); await pg.strokeDoc([[200, 600], [600, 620]]);

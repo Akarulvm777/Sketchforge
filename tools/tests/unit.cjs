@@ -147,6 +147,7 @@ const TESTS = {
     const size = w[4] | (w[5] << 8) | (w[6] << 16); if (size !== w.length - 8) return 'RIFF size';
     return (w[24] | (w[25] << 8)) + 1 === 300 || 'canvas width';
   },
+  'speed check parts (speedTop)': () => speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2) === 'b 300 · a 10' && speedTop({}) === '—' || speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2),
   'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
   'colours from a picture (paletteFromPixels)': () => {
     const mk = cols => { const d = []; for (const [c, n] of cols) for (let i = 0; i < n; i++) d.push(...c, 255); return d; };
