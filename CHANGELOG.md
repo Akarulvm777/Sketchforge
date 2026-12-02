@@ -4,6 +4,13 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.13: Faster pen lift, history panel, stickers, colours from a picture
+- Lifting the pen after a stroke is much faster (7× in our tests; the iPad froze for over a second): the Tool Property panel is no longer rebuilt after every stroke, and texture previews are kept instead of redrawn.
+- Help › ⏱ Speed check now also shows which parts of drawing and of the pen lift take the time, to find the last slow spots on your device.
+- 🕘 History panel (Window › History, Ctrl+Shift+H): every step of your file in a list; tap an older step to go back to it, tap a grey one to come forward again.
+- Animated stickers: Export animation › Animated sticker (PNG or WebP), with a transparent background and soft edges, 512 px for Telegram, Discord and WhatsApp.
+- 🖼 Colours from a picture (Colour panel ⋯ or Window menu): pick a photo or artwork, or use your drawing, and its main colours become a new colour set.
+
 ## 3.12: Brush pack, shape tweens and sharing
 - Brush pack: a new group in the tool palette with 15 ready-to-use brushes in 4 tabs. Inking: Ink liner, Comic inker, Sumi ink brush. Sketch: HB pencil, Soft 6B pencil, Coloured pencil. Paint: Gouache and Oil paint that mix with the colours under them, Dry brush, Ink wash. Nature & FX: Hair & fur, Leaves & foliage, Clouds, Stipple dots, Soft glow.
 - Shape tween (Animation › ✨ Shape tween): draw two drawings a few frames apart and the app draws every frame between them. On a vector layer the lines really change shape (a ball that moves and squashes); on a normal layer the drawings fade into each other. The in-betweens are normal drawings you can still change, and it is one undo step.

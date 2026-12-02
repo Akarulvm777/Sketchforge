@@ -1375,3 +1375,13 @@ body.hub-open #menubar { z-index: 9002; }
 #speedDlg { width: min(96vw, 820px); max-width: 96vw; }
 #speedDlg .speedtab { width: 100%; }
 #speedDlg .speedtab th { font-size: 11px; font-weight: 600; }
+
+/* history panel (p10zbm) */
+.histwin { width: 260px; height: 360px; left: calc(100vw - 330px); top: 140px; }
+.histlist { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; min-height: 0; }
+.histrow { display: flex; justify-content: space-between; gap: 8px; text-align: left; padding: 5px 8px; border-radius: 6px; background: transparent; border: 0; color: inherit; font-size: 12.5px; }
+.histrow:hover { background: rgba(255,255,255,.07); }
+.histrow small { opacity: .6; }
+.histrow.cur { background: var(--accent, #e0a06a); color: #111; }
+.histrow.undone { opacity: .45; }
+.histhint { margin: 0; padding: 4px 8px 8px; }

@@ -311,7 +311,7 @@ function texBaseFor(id) {
   return c;
 }
 /* An image as a paper texture (imported brushes): darker = more paint, unless invert. */
-function registerTexture(id, img, invert) {
+function registerTexture(id, img, invert) { if (typeof TEX_SWATCHES === "object") TEX_SWATCHES.clear(); // its swatch picture is out of date (p10zbi)
   const N = TEX_N, c = makeCanvas(N, N), g = c.getContext('2d');
   g.drawImage(img, 0, 0, N, N);
   const d = g.getImageData(0, 0, N, N).data, v = new Float32Array(N * N);
@@ -834,7 +834,7 @@ function endStroke(cancel) {
   const before = beforeNormal || crop(snapCanvas, b);
   const after = crop(t.cel, b);
   pushHistory(celEntry(t, b, before, after));
-  afterEdit();
+  afterEdit(true);
 }
 /* anti-aliasing levels: 0 none, 1 weak, 2 normal, 3 strong */
 function applyAA(level, b) {
@@ -856,10 +856,11 @@ function applyAA(level, b) {
   }
   bufCtx.putImageData(img, b.x, b.y);
 }
-/* shared tail for every pixel edit */
-function afterEdit() {
+/* shared tail for every pixel edit. A brush stroke (stroke = true) leaves the tool's settings as they were, so the Tool
+   Property panel is not rebuilt: that rebuild (texture swatches, previews…) was most of the pen-lift time on iPad (3.13) */
+function afterEdit(stroke) {
   updateClipViews();
-  renderLayers(); renderTimeline(); updateOnion(); refreshProps(); drawOverlay();
+  renderLayers(); renderTimeline(); updateOnion(); if (!stroke) refreshProps(); drawOverlay();
 }
 
 /* ---------- compositing, eyedropper, flood fill ---------- */
