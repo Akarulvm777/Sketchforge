@@ -147,6 +147,14 @@ const TESTS = {
     const size = w[4] | (w[5] << 8) | (w[6] << 16); if (size !== w.length - 8) return 'RIFF size';
     return (w[24] | (w[25] << 8)) + 1 === 300 || 'canvas width';
   },
+  '3D pose library (poseMirror, POSES)': () => {
+    const m = poseMirror({ armR: [-85, 10, -5], legL: [-20, 0, 3], spine: [0, -10, 0], _handR: 'Point', _y: 0.1 });
+    if (JSON.stringify(m) !== JSON.stringify({ armL: [-85, -10, 5], legR: [-20, -0, -3], spine: [0, 10, -0], _handL: 'Point', _y: 0.1 })) return JSON.stringify(m);
+    const n = POSE_LIB.reduce((k, g) => k + Object.keys(g[1]).length, 0); if (n < 20) return 'only ' + n + ' poses';
+    for (const [, ps] of POSE_LIB) for (const k in ps) for (const j in ps[k]) if (j[0] !== '_' && !JOINT_NAMES.some(x => x[0] === j)) return k + ': unknown joint ' + j;
+    for (const [, ps] of POSE_LIB) for (const k in ps) for (const h of ['_hands', '_handL', '_handR']) if (ps[k][h] && !HAND_POSES[ps[k][h]]) return k + ': unknown hand pose';
+    return POSES.Wave && POSES['Hero landing'] ? true : 'not in POSES';
+  },
   'starter templates geometry (tplPanels, tplEllipse)': () => {
     const P = tplPanels(1200, 3600, 4, 80, 50);
     if (P.length !== 4 || P[0].y !== 80 || Math.abs(P[3].y + P[3].h - 3520) > 1e-6 || P[1].y - (P[0].y + P[0].h) !== 50 || P[0].w !== 1040) return 'panels ' + JSON.stringify(P[3]);

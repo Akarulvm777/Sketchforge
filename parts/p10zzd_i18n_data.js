@@ -426,6 +426,12 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Mirror pose|กลับด้านท่า|Pose en miroir|Pose en espejo|Pose espelhada|Pose spiegeln|ポーズを反転|镜像姿势|포즈 좌우 반전
+Save my pose|บันทึกท่าของฉัน|Enregistrer ma pose|Guardar mi pose|Salvar minha pose|Meine Pose speichern|ポーズを保存|保存我的姿势|내 포즈 저장
+My poses|ท่าของฉัน|Mes poses|Mis poses|Minhas poses|Meine Posen|マイポーズ|我的姿势|내 포즈
+Everyday|ชีวิตประจำวัน|Quotidien|Cotidiano|Dia a dia|Alltag|日常|日常|일상
+Action|แอ็กชัน|Action|Acción|Ação|Action|アクション|动作|액션
+Sitting & low|นั่งและท่าต่ำ|Assis et au sol|Sentado y bajo|Sentado e baixo|Sitzen & tief|座り・低い姿勢|坐姿与低姿|앉기 & 낮은 자세
 Starter templates|เทมเพลตเริ่มต้น|Modèles de départ|Plantillas de inicio|Modelos iniciais|Startvorlagen|スターターテンプレート|入门模板|시작 템플릿
 Bouncing ball|ลูกบอลเด้ง|Balle qui rebondit|Pelota que rebota|Bola quicando|Hüpfender Ball|弾むボール|弹跳球|튀는 공
 4-panel comic|การ์ตูน 4 ช่อง|BD en 4 cases|Cómic de 4 viñetas|Tirinha de 4 quadros|4-Panel-Comic|4コマ漫画|四格漫画|4컷 만화
