@@ -21,6 +21,18 @@ const H = require('./harness.cjs');
   const r = await pg.evaluate(() => window.__sketchforge.scope('[CSETS.sets.length, CSETS.cur, CSETS.sets[CSETS.cur].name, CSETS.sets[CSETS.cur].colors.length]'));
   check('new colour set made and chosen: ' + r, r[0] === n0 + 1 && r[1] === n0 && /Pal/.test(r[2]) && r[3] === cols.length);
   check('its swatches are shown in the colour panel', await pg.evaluate(n => document.querySelectorAll('#swatches .swatch').length === n, r[3]));
+  // colour harmony (3.15): 5 matching colours follow the main colour; tap = use it; ＋ = add them to the set
+  await pg.evaluate(() => window.__sketchforge.setColor('#ff0000'));
+  const hc = await pg.evaluate(() => [...document.querySelectorAll('#harmRow .swatch')].map(b => b.title));
+  check('harmony row: 5 colours, red first, its complement cyan: ' + hc.join(' '), hc.length === 5 && hc[0] === '#ff0000' && hc[1] === '#00ffff');
+  await pg.selectOption('#harmRule', 'triad');
+  check('triad rule', (await pg.evaluate(() => document.querySelectorAll('#harmRow .swatch')[1].title)) === '#00ff00');
+  await pg.evaluate(() => document.querySelectorAll('#harmRow .swatch')[2].click());
+  check('tap a matching colour: it becomes the main colour', (await pg.evaluate(() => window.__sketchforge.state.color)) === '#0000ff');
+  const before = await pg.evaluate(() => window.__sketchforge.scope('csSet().colors.length'));
+  await pg.click('#harmAdd');
+  check('＋ adds the matching colours to the colour set', (await pg.evaluate(() => window.__sketchforge.scope('csSet().colors.length'))) > before);
+  check('rule remembered', await pg.evaluate(() => localStorage.getItem('sketchforge.harmony.v1') === 'triad'));
   console.log(errors.length ? errors : 'no errors', ok.every(Boolean) && !errors.length ? 'PASS' : 'FAIL');
   await done();
 })();

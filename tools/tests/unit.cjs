@@ -162,6 +162,13 @@ const TESTS = {
   },
   'speed check parts (speedTop)': () => speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2) === 'b 300 · a 10' && speedTop({}) === '—' || speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2),
   'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
+  'colour harmony (harmonyColors)': () => {
+    for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
+    const comp = hexToHsv(harmonyColors('#ff0000', 'comp')[1]); if (Math.abs(comp.h - 180) > 2) return 'complement of red is cyan: ' + comp.h;
+    const tri = harmonyColors('#ff0000', 'triad').slice(1, 3).map(c => Math.round(hexToHsv(c).h)); if (tri.join() !== '120,240') return 'triad ' + tri;
+    const sh = harmonyColors('#808080', 'shades'); if (hexToHsv(sh[1]).v >= hexToHsv(sh[0]).v || hexToHsv(sh[4]).v <= hexToHsv(sh[0]).v) return 'shades darker and lighter';
+    return hexToHsv(harmonyColors('#777777', 'comp')[1]).s > 0.2 || 'greys still show the rule';
+  },
   'colours from a picture (paletteFromPixels)': () => {
     const mk = cols => { const d = []; for (const [c, n] of cols) for (let i = 0; i < n; i++) d.push(...c, 255); return d; };
     const p = paletteFromPixels(mk([[[255, 0, 0], 50], [[250, 5, 5], 20], [[0, 0, 255], 40], [[255, 255, 255], 30]]), 3);

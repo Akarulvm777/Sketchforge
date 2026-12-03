@@ -16648,6 +16648,49 @@ function installImgPalette() {
   if (M && !M[1].some(x => Array.isArray(x) && x[1] === 'colorsFromImage')) M[1].push(['🖼 Colours from a picture…', 'colorsFromImage']);
 }
 
+/* ---------- Colour harmony (3.15, Colour panel) ----------
+   A row under the colour wheel: pick a rule (Complementary, Analogous, Triad, Split, Square, Shades, Warm & cool)
+   and it shows 5 colours that go with the main colour (harmonyColors, pure: hue turns on the HSV wheel, low-saturation
+   greys get a little saturation so the rule still shows). Tap one to use it, ＋ adds all 5 to the current colour set.
+   The row follows every colour change (setColor wrapped; drawing is never touched). Rule kept in prefs harmony.v1. */
+const HARMONY_RULES = [['comp', 'Complementary'], ['analog', 'Analogous'], ['triad', 'Triad'], ['split', 'Split complementary'], ['square', 'Square'], ['shades', 'Shades'], ['warmcool', 'Warm & cool']];
+/* pure: 5 hex colours that go with `hex` under `rule` (the first is always the colour itself) */
+function harmonyColors(hex, rule) {
+  const { h, s, v } = hexToHsv(hex), S = Math.max(s, 0.35), V = Math.max(v, 0.35);
+  const at = (dh, ds = 0, dv = 0, sat = S) => hsvToHex(((h + dh) % 360 + 360) % 360, clamp(sat + ds, 0, 1), clamp(V + dv, 0, 1));
+  switch (rule) {
+    case 'comp': return [hex, at(180), at(180, -0.25, 0.15), at(0, -0.3, 0.2), at(180, 0, -0.25)];
+    case 'analog': return [hex, at(-30), at(30), at(-60), at(60)];
+    case 'triad': return [hex, at(120), at(240), at(120, -0.25, 0.15), at(240, -0.25, 0.15)];
+    case 'split': return [hex, at(150), at(210), at(150, -0.25, 0.15), at(210, -0.25, 0.15)];
+    case 'square': return [hex, at(90), at(180), at(270), at(180, -0.3, 0.2)];
+    case 'shades': return [hex, hsvToHex(h, s, clamp(v * 0.35, 0, 1)), hsvToHex(h, s, clamp(v * 0.65, 0, 1)), hsvToHex(h, s * 0.6, clamp(v + (1 - v) * 0.45, 0, 1)), hsvToHex(h, s * 0.3, clamp(v + (1 - v) * 0.8, 0, 1))];
+    case 'warmcool': return [hex, at(20, 0.05, 0.08), at(40, 0, 0.12), at(-20, 0, -0.1), at(-40, -0.05, -0.18)];
+  }
+  return [hex];
+}
+const HARM = { rule: 'comp' };
+function harmonyRender() {
+  const row = $('#harmRow'); if (!row) return;
+  const box = row.querySelector('.harmsw'); box.innerHTML = '';
+  for (const c of harmonyColors(state.color, HARM.rule)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.style.background = c; b.title = c;
+    b.onclick = () => setColor(c); box.appendChild(b);
+  }
+}
+function installHarmony() {
+  HARM.rule = prefs.get('harmony.v1', 'comp');
+  const bar = document.querySelector('.csbar'); if (!bar || $('#harmRow')) return;
+  bar.insertAdjacentHTML('beforebegin', `<div id="harmRow" class="harmrow"><div class="cshead"><span>Colours that match</span>
+    <select id="harmRule" aria-label="Colour harmony">${HARMONY_RULES.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
+    <button type="button" id="harmAdd" title="Add these 5 colours to the colour set">＋</button></div><div class="harmsw swatches"></div></div>`);
+  $('#harmRule').value = HARM.rule;
+  $('#harmRule').onchange = e => { HARM.rule = e.target.value; prefs.set('harmony.v1', HARM.rule); harmonyRender(); };
+  $('#harmAdd').onclick = () => { if (typeof csSet !== 'function') return; const s = csSet(); for (const c of harmonyColors(state.color, HARM.rule)) if (!s.colors.includes(c)) s.colors.push(c); csSave(); renderColorSets(); toast('5 matching colours added to "' + s.name + '"'); };
+  const sc0 = setColor; setColor = function () { const out = sc0.apply(this, arguments); harmonyRender(); return out; };
+  harmonyRender();
+}
+
 /* ---------- Paper texture: choose a paper when you make a new file (or later: Layer › Paper texture…) ----------
    The paper layer gets the colour + the grain (it is part of the picture, so exports show it). With "Brushes pick up
    the grain", brushes that have no texture of their own take the paper's grain, like real pencil on paper. */
@@ -17524,6 +17567,7 @@ const HELP_TIPS = [
   { q: 'sticker animated sticker telegram discord whatsapp apng webp transparent animation export emoji', t: 'Animated stickers', x: 'Animation › Export animation › Animated sticker (PNG or WebP): a transparent animated picture, 512 px with Sticker size ticked, for Telegram, Discord, WhatsApp and the web. It keeps soft edges and all colours, unlike GIF.', a: [['cmd', 'exportAnim', 'Export animation…']] },
   { q: 'pose poses 3d model library ready poses wave punch kick jump sit kneel crouch hero landing mirror save my pose reference figure', t: '3D pose library', x: 'In the 3D model panel, Poses has 30 ready poses in groups (Everyday, Action, Sitting & low, Manga): wave, punch, kick, jump, crouch, hero landing… ⇋ Mirror pose swaps left and right, ＋ Save my pose keeps your own poses for later.', a: [['cmd', 'show3d', 'Open the 3D model']] },
   { q: 'template templates starter ready made start file bouncing ball comic strip 4 panel yonkoma sticker sheet turnaround character sheet front side back speed paint vertical tiktok', t: 'Starter templates', x: 'Home › Starter templates (or File › Template): a bouncing-ball animation ready to play, a 4-panel comic, a sticker sheet, a character turnaround (front, side, back with height lines) and a vertical speed-paint page with time-lapse on. Help lines are on a Guide layer that is never exported.', a: [['cmd', 'tpl_bounce', 'Bouncing ball'], ['cmd', 'tpl_turnaround', 'Character turnaround'], ['cmd', 'tpl_stickers', 'Sticker sheet']] },
+  { q: 'colour harmony matching colors colours that go together complementary analogous triad palette scheme which colour goes with', t: 'Colours that match (harmony)', x: 'In the Colour panel, under the wheel: Colours that match shows 5 colours that go with your main colour. Choose the rule (Complementary, Analogous, Triad, Split, Square, Shades, Warm & cool), tap a colour to use it, ＋ adds all 5 to your colour set.', a: [] },
   { q: 'history panel steps list undo many go back earlier version jump historique', t: 'History panel', x: 'Window › 🕘 History (Ctrl+Shift+H) lists every step of this file. Tap an older step to go back to it; the undone steps stay in grey, tap one to come forward again.', a: [['cmd', 'historyPanel', 'Open History']] },
   { q: 'colours from picture image photo palette extract colors from artwork colour set', t: 'Colours from a picture', x: 'Colour panel ⋯ › 🖼 Colours from a picture: choose a photo or artwork (or your drawing) and its main colours become a new colour set.', a: [['cmd', 'colorsFromImage', 'Colours from a picture…']] },
   { q: 'shape tween in between inbetween in-betweens morph auto frames squash ball change shape interpolation intervalles', t: 'Shape tween (automatic in-betweens)', x: 'Draw a drawing, leave some empty frames, draw the next drawing. Go back to the first one and choose Animation › ✨ Shape tween: every frame between them is drawn for you. On a vector layer the lines change shape (draw the lines of both drawings in the same order); on a normal layer the drawings fade into each other.', a: [['cmd', 'shapeTween', 'Shape tween…'], ['cmd', 'newVectorLayer', 'New vector layer']] },
@@ -19895,6 +19939,14 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Colours that match|สีที่เข้ากัน|Couleurs assorties|Colores que combinan|Cores que combinam|Passende Farben|合う色|搭配的颜色|어울리는 색
+Complementary|สีตรงข้าม|Complémentaires|Complementarios|Complementares|Komplementär|補色|互补色|보색
+Analogous|สีใกล้เคียง|Analogues|Análogos|Análogas|Analog|類似色|类似色|유사색
+Triad|สามสี|Triade|Tríada|Tríade|Triade|トライアド|三角配色|3색 조화
+Split complementary|สีตรงข้ามแบบแยก|Complémentaires adjacentes|Complementarios divididos|Complementares divididas|Geteilt komplementär|分裂補色|分裂互补色|분할 보색
+Square|สี่สี|Carré|Cuadrado|Quadrado|Quadrat|スクエア|四角配色|4색 조화
+Shades|เฉดสี|Nuances|Tonos|Tons|Abstufungen|濃淡|深浅|명암
+Warm & cool|อุ่นและเย็น|Chaud et froid|Cálido y frío|Quente e frio|Warm & kühl|暖色・寒色|暖色与冷色|따뜻함 & 차가움
 Mirror pose|กลับด้านท่า|Pose en miroir|Pose en espejo|Pose espelhada|Pose spiegeln|ポーズを反転|镜像姿势|포즈 좌우 반전
 Save my pose|บันทึกท่าของฉัน|Enregistrer ma pose|Guardar mi pose|Salvar minha pose|Meine Pose speichern|ポーズを保存|保存我的姿势|내 포즈 저장
 My poses|ท่าของฉัน|Mes poses|Mis poses|Minhas poses|Meine Posen|マイポーズ|我的姿势|내 포즈
@@ -20381,7 +20433,7 @@ function init() {
     installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installPoseLib, installReset,    // 3D, reset
     installStartHub, installTemplates, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
-    installPhysics, installPagesPanel, installColorSets, installImgPalette, installBrushEditor, installToolAdvanced, installToolTune,
+    installPhysics, installPagesPanel, installColorSets, installImgPalette, installHarmony, installBrushEditor, installToolAdvanced, installToolTune,
     installPaperTexture, installStudio, installDrafts, installLanguages, installSpeedCheck,                                                                 // last: they wrap the ones above
     buildMenus, buildToolbox, renderSwatches, restoreLayout
   ];
