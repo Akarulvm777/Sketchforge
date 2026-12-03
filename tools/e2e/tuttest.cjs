@@ -37,6 +37,7 @@ async function runAll(pg, label, out, check) {
   await pg.waitForTimeout(800);
   check('first start: "take the tour" card shown', await pg.isVisible('#tutWelcome'));
   await pg.screenshot({ path: out + '/tut_firststart.png' });
+  check('first start asks what they want to make (4 choices)', await pg.evaluate(() => document.querySelectorAll('#tutWelcome [data-make]').length === 4));
   await pg.click('#tutWelcome [data-a="go"]'); await pg.waitForTimeout(300);
   check('Start the tour opens the welcome tour', await pg.evaluate(() => window.__sketchforge.TUT.cur && window.__sketchforge.TUT.cur.id === 'welcome'));
   await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(200);

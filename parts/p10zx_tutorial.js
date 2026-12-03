@@ -316,11 +316,13 @@ function tutWelcome() {
   if (tutState.seen || location.hash === '#sf-child') return;
   tutState.seen = true; tutSave();
   const w = document.createElement('div'); w.id = 'tutWelcome';
-  w.innerHTML = `<b>👋 New to Inkvessa?</b><span>Take the 2-minute tour of the app.</span><div><button class="primary" data-a="go">Start the tour</button><button data-a="all">All tutorials</button><button data-a="no">Later</button></div>`;
-  w.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; w.remove(); if (a === 'go') tutStart('welcome'); else if (a === 'all') tutCenter(); };
+  // 3.15: first start asks what they want to make, and opens a ready file + its guide (makeStart, p10zzba_templates)
+  w.innerHTML = `<b>👋 Welcome! What do you want to make?</b><div class="tw-make"><button data-make="illust">🖼 Illustration</button><button data-make="comic">🗯 Comic</button><button data-make="anim">🎞 Animation</button><button data-make="stickers">🏷 Stickers</button></div>
+    <span>Or take the 2-minute tour of the app.</span><div><button class="primary" data-a="go">Start the tour</button><button data-a="all">All tutorials</button><button data-a="no">Later</button></div>`;
+  w.onclick = e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const a = t.dataset.a, m = t.dataset.make; if (!a && !m) return; w.remove(); if (m && typeof makeStart === 'function') makeStart(m); else if (a === 'go') tutStart('welcome'); else if (a === 'all') tutCenter(); };
   document.body.appendChild(w);
-  setTimeout(() => { if (w.isConnected) w.classList.add('fade'); }, 25000);
-  setTimeout(() => w.remove(), 26000);
+  setTimeout(() => { if (w.isConnected) w.classList.add('fade'); }, 60000);
+  setTimeout(() => w.remove(), 61000);
 }
 /* first switch to Animation: "Is this your first time?" (until they tick "Don't ask again" or finish the tour) */
 const ANI_KEY = 'sketchforge.animintro.v1';

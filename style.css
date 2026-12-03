@@ -1405,3 +1405,7 @@ body.hub-open #menubar { z-index: 9002; }
 #startHub .hub-daily b { font-size: 20px; color: #fff; }
 #startHub .hub-daily .hd-streak { color: #ffb86b; font-size: 12.5px; }
 #startHub .hub-daily .hd-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* first start: what do you want to make? (p10zx tutWelcome) */
+#tutWelcome .tw-make { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#tutWelcome .tw-make button { padding: 8px 6px; font-weight: 600; }

@@ -426,6 +426,9 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Welcome! What do you want to make?|ยินดีต้อนรับ! อยากสร้างอะไร?|Bienvenue ! Que veux-tu créer ?|¡Bienvenido! ¿Qué quieres crear?|Bem-vindo! O que você quer criar?|Willkommen! Was möchtest du machen?|ようこそ！何を作りますか？|欢迎！你想创作什么？|환영합니다! 무엇을 만들고 싶나요?
+Stickers|สติกเกอร์|Autocollants|Stickers|Adesivos|Sticker|ステッカー|贴纸|스티커
+Or take the 2-minute tour of the app.|หรือดูทัวร์แอป 2 นาที|Ou fais la visite de l'app en 2 minutes.|O haz el recorrido de 2 minutos.|Ou faça o tour de 2 minutos.|Oder mach die 2-Minuten-Tour.|または2分間のツアーへ。|或者看看2分钟导览。|또는 2분 둘러보기.
 Today's drawing idea|ไอเดียวาดรูปวันนี้|Idée de dessin du jour|Idea de dibujo de hoy|Ideia de desenho de hoje|Zeichenidee des Tages|今日のお題|今日绘画灵感|오늘의 그림 아이디어
 Draw it|วาดเลย|Dessine-la|Dibújalo|Desenhe|Zeichnen|描く|画吧|그리기
 Another idea|ไอเดียอื่น|Autre idée|Otra idea|Outra ideia|Andere Idee|別のお題|换一个|다른 아이디어

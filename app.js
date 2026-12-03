@@ -17506,11 +17506,13 @@ function tutWelcome() {
   if (tutState.seen || location.hash === '#sf-child') return;
   tutState.seen = true; tutSave();
   const w = document.createElement('div'); w.id = 'tutWelcome';
-  w.innerHTML = `<b>👋 New to Inkvessa?</b><span>Take the 2-minute tour of the app.</span><div><button class="primary" data-a="go">Start the tour</button><button data-a="all">All tutorials</button><button data-a="no">Later</button></div>`;
-  w.onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return; w.remove(); if (a === 'go') tutStart('welcome'); else if (a === 'all') tutCenter(); };
+  // 3.15: first start asks what they want to make, and opens a ready file + its guide (makeStart, p10zzba_templates)
+  w.innerHTML = `<b>👋 Welcome! What do you want to make?</b><div class="tw-make"><button data-make="illust">🖼 Illustration</button><button data-make="comic">🗯 Comic</button><button data-make="anim">🎞 Animation</button><button data-make="stickers">🏷 Stickers</button></div>
+    <span>Or take the 2-minute tour of the app.</span><div><button class="primary" data-a="go">Start the tour</button><button data-a="all">All tutorials</button><button data-a="no">Later</button></div>`;
+  w.onclick = e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const a = t.dataset.a, m = t.dataset.make; if (!a && !m) return; w.remove(); if (m && typeof makeStart === 'function') makeStart(m); else if (a === 'go') tutStart('welcome'); else if (a === 'all') tutCenter(); };
   document.body.appendChild(w);
-  setTimeout(() => { if (w.isConnected) w.classList.add('fade'); }, 25000);
-  setTimeout(() => w.remove(), 26000);
+  setTimeout(() => { if (w.isConnected) w.classList.add('fade'); }, 60000);
+  setTimeout(() => w.remove(), 61000);
 }
 /* first switch to Animation: "Is this your first time?" (until they tick "Don't ask again" or finish the tour) */
 const ANI_KEY = 'sketchforge.animintro.v1';
@@ -19446,6 +19448,13 @@ function tplStart(id) {
   history.undo.length = 0; history.redo.length = 0; dirty = false;
   bindAll(state.frame); refreshAll(); syncTab(); fit();
 }
+/* first start: "What do you want to make?" (tour card of p10zx) → a ready file and, where there is one, its guide */
+function makeStart(kind) {
+  if (kind === 'illust') { newDocument(1600, 1600, 1, 12, false, 'My first drawing'); if (typeof tutStart === 'function') tutStart('first'); return; }
+  if (kind === 'comic') { tplStart('strip'); toast('A 4-panel comic is ready: draw on the Ink layer, then add balloons with the Text tool. Help › 📚 Tutorials › Manga page shows more.', 6000); return; }
+  if (kind === 'anim') { tplStart('bounce'); toast('Press ▶ to play the bouncing ball, then draw your own frames. Help › 📚 Tutorials › Make an animation walks you through it.', 6000); return; }
+  if (kind === 'stickers') { tplStart('stickers'); toast('One sticker per box. When it moves: Animation › Export animation › Animated sticker.', 6000); return; }
+}
 function installTemplates() {
   CMD.templates = () => { if (typeof hubOpen === 'function') hubOpen('home'); };
   for (const t of TEMPLATES) CMD['tpl_' + t.id] = () => tplStart(t.id);
@@ -20005,6 +20014,9 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Welcome! What do you want to make?|ยินดีต้อนรับ! อยากสร้างอะไร?|Bienvenue ! Que veux-tu créer ?|¡Bienvenido! ¿Qué quieres crear?|Bem-vindo! O que você quer criar?|Willkommen! Was möchtest du machen?|ようこそ！何を作りますか？|欢迎！你想创作什么？|환영합니다! 무엇을 만들고 싶나요?
+Stickers|สติกเกอร์|Autocollants|Stickers|Adesivos|Sticker|ステッカー|贴纸|스티커
+Or take the 2-minute tour of the app.|หรือดูทัวร์แอป 2 นาที|Ou fais la visite de l'app en 2 minutes.|O haz el recorrido de 2 minutos.|Ou faça o tour de 2 minutos.|Oder mach die 2-Minuten-Tour.|または2分間のツアーへ。|或者看看2分钟导览。|또는 2분 둘러보기.
 Today's drawing idea|ไอเดียวาดรูปวันนี้|Idée de dessin du jour|Idea de dibujo de hoy|Ideia de desenho de hoje|Zeichenidee des Tages|今日のお題|今日绘画灵感|오늘의 그림 아이디어
 Draw it|วาดเลย|Dessine-la|Dibújalo|Desenhe|Zeichnen|描く|画吧|그리기
 Another idea|ไอเดียอื่น|Autre idée|Otra idea|Outra ideia|Andere Idee|別のお題|换一个|다른 아이디어
