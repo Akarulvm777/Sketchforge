@@ -1,0 +1,60 @@
+/* ---------- Tutorials: New in 3.x (3.15) ----------
+   Guided tours of the parts added in 3.7–3.15, in their own "New in 3.x" group of Help › 📚 Tutorials (and the Help
+   menu, through installMoreTutorials of p10zxf: they are pushed into MORE_TUTORIALS here, before it runs). Each step
+   points at the real button where there is one (a list of selectors: the first visible wins, '#viewport' as the
+   fallback for phones) and most have "Show me". tuttest checks every target on desktop and phone. */
+const NEW_TUTORIALS = [
+  { id: 'n_speedpaint', icon: '📱', title: 'Speed-paint videos', desc: 'Record, export for TikTok / Reels, share.', steps: [
+    { el: ['#tlBtn', '#viewport'], t: 'Recording is on', x: '<b>● REC Time-lapse</b> records your drawing in the background (a picture after almost every stroke). Tap it to turn it on / off.' },
+    { el: ['#tlBtn .caret', '#tlBtn', '#viewport'], t: 'Export the video', x: 'Tap <b>▾</b>: choose the length and the shape — <b>Vertical 9:16</b> for TikTok / Reels / Shorts, square, wide. Smooth strokes, the finished picture first and a speed label are on by default.', demo: ['Open it', () => CMD.timelapse()] },
+    { t: 'Share it', x: 'After <b>Export video</b>, the <b>📤 Share video</b> button sends it straight to TikTok, Instagram, Photos or a message (iPad, phones and the apps).' }
+  ] },
+  { id: 'n_seltrans', icon: '⤢', title: 'Transform a selection', desc: 'Scale, rotate, stretch, distort the part you selected.', steps: [
+    { el: [toolEl('select'), '#viewport'], pre: tutGroup('select'), t: 'Select a part', x: 'Use a selection tool (lasso, rectangle…) around the part you want to change. A bar appears at the bottom of the canvas.', demo: ['Select all', () => CMD.selectAll()] },
+    { el: ['#selBar', '#viewport'], t: 'The selection bar', x: '<b>⤢ Transform</b>, <b>Deselect</b>, Invert, Copy, Cut and Fill — big buttons that are easy to tap on iPad.' },
+    { el: ['#selBar', '#viewport'], t: 'Change it', x: 'Drag a <b>corner</b> to scale (🔒 Keep shape keeps the proportions), an <b>edge</b> to stretch, the <b>round handle</b> to rotate, inside to move. <b>◇ Distort</b> moves each corner on its own. ✓ Apply or ✕ Cancel (Enter / Esc).', demo: ['Transform', () => { if (!sel.has && CMD.selectAll) CMD.selectAll(); CMD.selTransform && CMD.selTransform(); }] }
+  ] },
+  { id: 'n_shapetween', icon: '✨', title: 'Shape tween', desc: 'The app draws the frames between two drawings.', steps: [
+    { t: 'Two drawings', x: 'Draw a drawing, leave some empty frames, draw the next one (on a <b>vector layer</b> the lines really change shape: a ball that squashes).', demo: ['Open the bouncing ball', () => tplStart('bounce')] },
+    { el: [menuEl('Animation')[0], '#viewport'], t: 'Make the in-betweens', x: 'Go back to the first drawing and choose Animation › <b>✨ Shape tween</b>. Every frame between them is drawn, and they stay normal drawings you can fix. One Undo removes them.' },
+    { el: ['#btnPlay', '#playBtn', '#viewport'], t: 'Play it', x: 'Press <b>▶</b> to watch it. Draw the lines of both drawings in the same order for the nicest result.' }
+  ] },
+  { id: 'n_history', icon: '🕘', title: 'History panel', desc: 'Every step of your file; tap one to go back.', steps: [
+    { el: [menuEl('Window')[0], '#viewport'], t: 'Open History', x: 'Window › <b>🕘 History</b> (Ctrl+Shift+H).', demo: ['Open it', () => CMD.historyPanel()] },
+    { el: ['#histWin', '#viewport'], t: 'Go back in time', x: 'Each step has a name (the tool or command) and a time. Tap an older step to go back to it; the undone steps stay <b>grey</b> — tap one to come forward again. Drawing something new removes them.' }
+  ] },
+  { id: 'n_stickers', icon: '🏷', title: 'Animated stickers', desc: 'Transparent moving stickers for Telegram, Discord, WhatsApp.', steps: [
+    { t: 'Make a little animation', x: 'A few frames are enough (a wave, a blink). Hide the paper or not: stickers always have a transparent background.', demo: ['Open the sticker sheet', () => tplStart('stickers')] },
+    { t: 'Export it', x: 'Animation › Export animation › <b>Animated sticker (PNG)</b> — or WebP where available. Tick <b>Sticker size</b> for 512 px. Soft edges and all colours are kept (better than GIF).', demo: ['Open Export', () => { CMD.exportAnim(); const f = $('#expFormat'); if (f) { f.value = 'apng'; f.dispatchEvent(new Event('change')); } }] }
+  ] },
+  { id: 'n_colours', icon: '🎨', title: 'Matching colours', desc: 'Colour harmony and colours from a picture.', steps: [
+    { el: ['#harmRow', '#viewport'], pre: () => tutDock('left'), t: 'Colours that match', x: 'Under the colour wheel: 5 colours that go with your main colour. Choose the rule (Complementary, Analogous, Triad…), tap one to use it, <b>＋</b> adds them to your colour set.' },
+    { el: ['#csMenu', '#viewport'], t: 'Colours from a picture', x: 'Colour panel <b>⋯</b> › 🖼 Colours from a picture: choose a photo or artwork you like (or your drawing) and its main colours become a new colour set.', demo: ['Try it', () => CMD.colorsFromImage()] }
+  ] },
+  { id: 'n_start', icon: '🏠', title: 'Templates and the daily idea', desc: 'Ready-made files and a new drawing idea every day.', steps: [
+    { el: ['#startHub .hub-daily', '#viewport'], pre: () => hubOpen('home'), t: "Today's drawing idea", x: 'A new idea every day. <b>✏️ Draw it</b> opens a file for it; draw 5 strokes to keep your <b>🔥 streak</b>. <b>🎲 Another idea</b> if you want a different one.' },
+    { el: ['#startHub .hub-tpl', '#viewport'], pre: () => hubOpen('home'), t: 'Starter templates', x: 'Bouncing-ball animation, 4-panel comic, sticker sheet, character turnaround and a vertical speed-paint page. Help lines are on a Guide layer that is never exported.' }
+  ] },
+  { id: 'n_poses', icon: '🧍', title: '3D pose library', desc: '30 ready poses, mirror and save your own.', steps: [
+    { el: ['#btn3d', '#viewport'], t: 'Open the 3D model', x: 'A posable figure to draw from.', demo: ['Open it', () => CMD.show3d()] },
+    { el: ['#m3dPoses', '#viewport'], t: 'Pick a pose', x: 'Poses in groups: <b>Everyday</b> (wave, arms crossed…), <b>Action</b> (punch, kick, jump…), <b>Sitting & low</b>, <b>Manga</b> (hero landing, ninja run…). Then turn any joint with the rings.' },
+    { el: ['#m3dPoses .posetools', '#m3dPoses', '#viewport'], t: 'Mirror and save', x: '<b>⇋ Mirror pose</b> swaps left and right. <b>＋ Save my pose</b> keeps your own pose under “My poses” for next time.' }
+  ] },
+  { id: 'n_texture', icon: '🧻', title: 'Brush textures', desc: 'Paper grain that reacts to your pressure.', steps: [
+    { el: [toolEl('pencil'), '#viewport'], pre: tutGroup('pencil'), t: 'A textured brush', x: 'Pencils, charcoal, pastels and many brushes have a paper texture. Choose one, then look at <b>Tool Property › Texture</b>.' },
+    { el: ['#propBody', '#viewport'], pre: () => tutDock('left'), t: 'Make it yours', x: '<b>Press harder = less grain</b>: light strokes are grainy, strong ones fill in. <b>Size follows the brush</b>, a <b>second texture</b> on top, contrast, rotation — with a live preview of the stroke.' }
+  ] },
+  { id: 'n_tablet', icon: '📲', title: 'iPad & phone buttons', desc: 'Brush, Colour, Layers, View — one tap each.', steps: [
+    { el: ['#touchbar', '#viewport'], t: 'One button per thing', x: 'On iPad and phones: <b>🖌 Brush</b> (tools and settings), <b>🎨 Colour</b>, <b>🗂 Layers</b>, <b>🧭 View</b>. Tap the canvas to close them.' },
+    { el: ['#quickSliders', '#viewport'], t: 'Quick sliders', x: 'Next to the canvas: brush <b>size</b> and <b>opacity</b> without opening anything. Hold your pen still at the start of a stroke to pick a colour; hold at the end to make a perfect shape.' }
+  ] },
+  { id: 'n_cloud', icon: '☁', title: 'Auto cloud backup', desc: 'Never lose a drawing.', steps: [
+    { el: ['#acctBtn', '#viewport'], t: 'Sign in', x: 'Sign in with Google or GitHub (top right). Your drawing is then copied to your cloud by itself every 10 minutes while you work, as “Backup – name”.' },
+    { t: 'Open it anywhere', x: '☁ Account › <b>My cloud files</b> opens your drawings and backups on any device. ☁ Account › Auto backup turns it off, Back up now copies it at once.' }
+  ] },
+  { id: 'n_speed', icon: '⏱', title: 'Speed check', desc: 'Find out what is slow on your device.', steps: [
+    { el: [menuEl('Help')[0], '#viewport'], t: 'Start it', x: 'Help › <b>⏱ Speed check</b>, then draw a few strokes with the brushes that feel slow.', demo: ['Start it', () => CMD.speedCheck()] },
+    { el: ['#speedBadge', '#viewport'], t: 'Send the results', x: 'Press <b>Show results</b>: a table per brush (screen speed, time per movement, pen lift) and which parts take the time. Take a screenshot and send it to the developer.' }
+  ] }
+];
+for (const t of NEW_TUTORIALS) { t.cat = 'New in 3.x'; if (!MORE_TUTORIALS.some(x => x.id === t.id)) MORE_TUTORIALS.push(t); }

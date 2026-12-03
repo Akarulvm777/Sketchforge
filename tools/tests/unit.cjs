@@ -162,6 +162,30 @@ const TESTS = {
   },
   'speed check parts (speedTop)': () => speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2) === 'b 300 · a 10' && speedTop({}) === '—' || speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2),
   'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
+  'auto cloud backup (backupDue)': () => {
+    const o = { on: true, signedIn: true, busy: false, changedAt: 5000, lastAt: 0, now: 700000, every: 600000, quietFor: 20000, quiet: 10000 };
+    if (!backupDue(o)) return 'due';
+    for (const [k, v] of [['on', false], ['signedIn', false], ['busy', true], ['changedAt', 0], ['quietFor', 2000]]) if (backupDue({ ...o, [k]: v })) return 'not due when ' + k + '=' + v;
+    if (backupDue({ ...o, lastAt: 6000 })) return 'unchanged since the last backup';
+    return !backupDue({ ...o, lastAt: 4000, now: 300000 }) || 'not before 10 minutes';
+  },
+  'daily drawing idea (dailyPrompt, dailyStreak)': () => {
+    if (dailyPrompt('2026-12-03') !== dailyPrompt('2026-12-03')) return 'same idea all day';
+    const week = new Set(['01', '02', '03', '04', '05', '06', '07'].map(d => dailyPrompt('2026-12-' + d))); if (week.size < 6) return 'ideas change every day';
+    if (dailyPrompt('2026-12-03', 1) === dailyPrompt('2026-12-03')) return 'another idea differs';
+    if (dailyStreak(['2026-12-01', '2026-12-02', '2026-12-03'], '2026-12-03') !== 3) return 'three days';
+    if (dailyStreak(['2026-12-01', '2026-12-02'], '2026-12-03') !== 2) return 'yesterday still counts';
+    if (dailyStreak(['2026-11-30', '2026-12-02'], '2026-12-03') !== 1) return 'a gap breaks it';
+    if (dailyStreak(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'], '2027-01-01') !== 5) return 'across the new year';
+    return dailyStreak([], '2026-12-03') === 0 && dailyDate(new Date(2026, 0, 5)) === '2026-01-05' || 'empty / date';
+  },
+  'colour harmony (harmonyColors)': () => {
+    for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
+    const comp = hexToHsv(harmonyColors('#ff0000', 'comp')[1]); if (Math.abs(comp.h - 180) > 2) return 'complement of red is cyan: ' + comp.h;
+    const tri = harmonyColors('#ff0000', 'triad').slice(1, 3).map(c => Math.round(hexToHsv(c).h)); if (tri.join() !== '120,240') return 'triad ' + tri;
+    const sh = harmonyColors('#808080', 'shades'); if (hexToHsv(sh[1]).v >= hexToHsv(sh[0]).v || hexToHsv(sh[4]).v <= hexToHsv(sh[0]).v) return 'shades darker and lighter';
+    return hexToHsv(harmonyColors('#777777', 'comp')[1]).s > 0.2 || 'greys still show the rule';
+  },
   'colours from a picture (paletteFromPixels)': () => {
     const mk = cols => { const d = []; for (const [c, n] of cols) for (let i = 0; i < n; i++) d.push(...c, 255); return d; };
     const p = paletteFromPixels(mk([[[255, 0, 0], 50], [[250, 5, 5], 20], [[0, 0, 255], 40], [[255, 255, 255], 30]]), 3);

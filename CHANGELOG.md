@@ -4,6 +4,13 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.15: Daily ideas, matching colours, cloud backup and tutorials for everything new
+- 🎯 A new drawing idea every day on the Home screen: ✏️ Draw it opens a file for it, 5 strokes keep your 🔥 streak going, 🎲 Another idea if you want a different one.
+- Colours that match: under the colour wheel, 5 colours that go with your main colour (complementary, analogous, triad, split, square, shades, warm & cool); tap one to use it, ＋ adds them to your colour set.
+- Auto cloud backup: when you are signed in, the drawing you work on is copied to your cloud every 10 minutes while it changes, as "Backup – name" (☁ Account › My cloud files). You can turn it off or back up at once from the ☁ Account menu.
+- First start asks "What do you want to make?" (Illustration, Comic, Animation, Stickers) and opens a ready file and its guide.
+- 12 new guided tutorials in Help › 📚 Tutorials › New in 3.x, with "Show me" buttons: speed-paint videos, transform a selection, shape tween, history, stickers, matching colours, templates and daily idea, 3D poses, brush textures, iPad buttons, cloud backup, Speed check.
+
 ## 3.14: Starter templates and a 3D pose library
 - Starter templates on the Home screen (and File › Template): a bouncing-ball animation ready to play, a 4-panel comic, a sticker sheet, a character turnaround sheet (front, 3/4, side, back with height lines) and a vertical speed-paint page with time-lapse recording on. Help lines sit on a Guide layer that is never exported.
 - 3D pose library: 22 more poses for the 3D model in groups (Everyday, Action, Sitting & low, Manga): wave, hands on hips, arms crossed, punch, kick, jump, crouch, hero landing, ninja run and more.

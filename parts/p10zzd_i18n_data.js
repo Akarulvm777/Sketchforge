@@ -426,6 +426,24 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+New in 3.x|ใหม่ใน 3.x|Nouveautés 3.x|Novedades 3.x|Novidades 3.x|Neu in 3.x|3.xの新機能|3.x 新功能|3.x 새 기능
+Auto backup to the cloud (on / off)|สำรองข้อมูลขึ้นคลาวด์อัตโนมัติ (เปิด / ปิด)|Sauvegarde auto dans le cloud (oui / non)|Copia automática en la nube (sí / no)|Backup automático na nuvem (liga / desliga)|Automatische Cloud-Sicherung (an / aus)|クラウド自動バックアップ（オン / オフ）|自动云备份（开 / 关）|클라우드 자동 백업 (켜기 / 끄기)
+Back up this drawing now|สำรองภาพนี้ตอนนี้|Sauvegarder ce dessin maintenant|Hacer copia de este dibujo ahora|Fazer backup deste desenho agora|Diese Zeichnung jetzt sichern|この絵を今すぐバックアップ|立即备份此画|지금 이 그림 백업
+Welcome! What do you want to make?|ยินดีต้อนรับ! อยากสร้างอะไร?|Bienvenue ! Que veux-tu créer ?|¡Bienvenido! ¿Qué quieres crear?|Bem-vindo! O que você quer criar?|Willkommen! Was möchtest du machen?|ようこそ！何を作りますか？|欢迎！你想创作什么？|환영합니다! 무엇을 만들고 싶나요?
+Stickers|สติกเกอร์|Autocollants|Stickers|Adesivos|Sticker|ステッカー|贴纸|스티커
+Or take the 2-minute tour of the app.|หรือดูทัวร์แอป 2 นาที|Ou fais la visite de l'app en 2 minutes.|O haz el recorrido de 2 minutos.|Ou faça o tour de 2 minutos.|Oder mach die 2-Minuten-Tour.|または2分間のツアーへ。|或者看看2分钟导览。|또는 2분 둘러보기.
+Today's drawing idea|ไอเดียวาดรูปวันนี้|Idée de dessin du jour|Idea de dibujo de hoy|Ideia de desenho de hoje|Zeichenidee des Tages|今日のお題|今日绘画灵感|오늘의 그림 아이디어
+Draw it|วาดเลย|Dessine-la|Dibújalo|Desenhe|Zeichnen|描く|画吧|그리기
+Another idea|ไอเดียอื่น|Autre idée|Otra idea|Outra ideia|Andere Idee|別のお題|换一个|다른 아이디어
+Share|แชร์|Partager|Compartir|Compartilhar|Teilen|共有|分享|공유
+Colours that match|สีที่เข้ากัน|Couleurs assorties|Colores que combinan|Cores que combinam|Passende Farben|合う色|搭配的颜色|어울리는 색
+Complementary|สีตรงข้าม|Complémentaires|Complementarios|Complementares|Komplementär|補色|互补色|보색
+Analogous|สีใกล้เคียง|Analogues|Análogos|Análogas|Analog|類似色|类似色|유사색
+Triad|สามสี|Triade|Tríada|Tríade|Triade|トライアド|三角配色|3색 조화
+Split complementary|สีตรงข้ามแบบแยก|Complémentaires adjacentes|Complementarios divididos|Complementares divididas|Geteilt komplementär|分裂補色|分裂互补色|분할 보색
+Square|สี่สี|Carré|Cuadrado|Quadrado|Quadrat|スクエア|四角配色|4색 조화
+Shades|เฉดสี|Nuances|Tonos|Tons|Abstufungen|濃淡|深浅|명암
+Warm & cool|อุ่นและเย็น|Chaud et froid|Cálido y frío|Quente e frio|Warm & kühl|暖色・寒色|暖色与冷色|따뜻함 & 차가움
 Mirror pose|กลับด้านท่า|Pose en miroir|Pose en espejo|Pose espelhada|Pose spiegeln|ポーズを反転|镜像姿势|포즈 좌우 반전
 Save my pose|บันทึกท่าของฉัน|Enregistrer ma pose|Guardar mi pose|Salvar minha pose|Meine Pose speichern|ポーズを保存|保存我的姿势|내 포즈 저장
 My poses|ท่าของฉัน|Mes poses|Mis poses|Minhas poses|Meine Posen|マイポーズ|我的姿势|내 포즈

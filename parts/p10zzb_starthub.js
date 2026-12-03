@@ -58,6 +58,7 @@ function hubNew(kind) {
 }
 const HUB_LEARN = [
   ['👋', 'Welcome tour', 'Where everything is', () => tutStart('welcome')],
+  ['🆕', 'New in 3.x', 'Speed paint, stickers, poses…', () => tutStart('n_speedpaint')],
   ['✏️', 'Your first drawing', 'Pen, colour, layers, save', () => tutStart('first')],
   ['🎞', 'Make an animation', 'One layer, onion skin, play', () => tutStart('animation')],
   ['🦴', 'Rig like Spine', 'Main part, hair & cloth bones', () => tutStart('spinerig')],
@@ -99,7 +100,7 @@ async function hubRender() {
   const sec = (title, more, body) => `<section class="hub-sec"><div class="hub-sec-h"><h3>${title}</h3>${more || ''}</div>${body}</section>`;
   let html = '';
   if (v === 'home') {
-    html = sec('Start something new', '', newCards)
+    html = (typeof dailyCard === 'function' ? dailyCard() : '') + sec('Start something new', '', newCards)
       + (typeof TEMPLATES !== 'undefined' ? sec('Starter templates', '<span class="muted small">Ready-made files: open one and start drawing</span>', `<div class="hub-new hub-tpl">${TEMPLATES.map(t => `<button data-tpl="${t.id}"><span>${t.ico}</span><b>${escHtml(t.name)}</b><small>${escHtml(t.sub)}</small></button>`).join('')}</div>`) : '')
       + sec('Continue drawing', files.length > 5 ? '<a href="#" data-v="projects">See all</a>' : '', `<div class="hub-files">${filesHtml}</div>`)
       + (drafts.length ? sec('📝 Drafts — not saved as files', '<span class="muted small">Kept inside Inkvessa only: deleted if you reinstall or reset it. Open one and use File › Save to keep it.</span>', `<div class="hub-files">${draftsHtml}</div>`) : '')
@@ -121,6 +122,7 @@ async function hubRender() {
   // actions
   main.querySelectorAll('[data-new]').forEach(b => b.onclick = () => hubNew(b.dataset.new));
   main.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => tplStart(b.dataset.tpl));
+  if (typeof dailyWire === 'function') dailyWire(main);
   main.querySelectorAll('[data-cmd]').forEach(b => b.onclick = e => { e.preventDefault(); const c = b.dataset.cmd; hubClose(); if (c === 'tutorials') CMD.tutorials ? CMD.tutorials() : null; else if (c === 'whatsNew') whatsNew(true); else if (CMD[c]) CMD[c](); });
   main.querySelectorAll('a[data-v]').forEach(a => a.onclick = e => { e.preventDefault(); HUB.view = a.dataset.v; hubRender(); });
   main.querySelectorAll('.hub-file').forEach(b => b.onclick = () => recentOpen(b.dataset.name));

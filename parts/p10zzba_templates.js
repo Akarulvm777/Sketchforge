@@ -82,6 +82,13 @@ function tplStart(id) {
   history.undo.length = 0; history.redo.length = 0; dirty = false;
   bindAll(state.frame); refreshAll(); syncTab(); fit();
 }
+/* first start: "What do you want to make?" (tour card of p10zx) → a ready file and, where there is one, its guide */
+function makeStart(kind) {
+  if (kind === 'illust') { newDocument(1600, 1600, 1, 12, false, 'My first drawing'); if (typeof tutStart === 'function') tutStart('first'); return; }
+  if (kind === 'comic') { tplStart('strip'); toast('A 4-panel comic is ready: draw on the Ink layer, then add balloons with the Text tool. Help › 📚 Tutorials › Manga page shows more.', 6000); return; }
+  if (kind === 'anim') { tplStart('bounce'); toast('Press ▶ to play the bouncing ball, then draw your own frames. Help › 📚 Tutorials › Make an animation walks you through it.', 6000); return; }
+  if (kind === 'stickers') { tplStart('stickers'); toast('One sticker per box. When it moves: Animation › Export animation › Animated sticker.', 6000); return; }
+}
 function installTemplates() {
   CMD.templates = () => { if (typeof hubOpen === 'function') hubOpen('home'); };
   for (const t of TEMPLATES) CMD['tpl_' + t.id] = () => tplStart(t.id);

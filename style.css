@@ -1390,3 +1390,22 @@ body.hub-open #menubar { z-index: 9002; }
 #m3dPoses .posegrp { flex-basis: 100%; font-size: 11px; opacity: .65; margin: 6px 0 0; text-transform: uppercase; letter-spacing: .04em; }
 #m3dPoses .posedel { padding: 2px 6px; opacity: .7; }
 #m3dPoses .posetools { flex-basis: 100%; display: flex; gap: 6px; margin-top: 6px; }
+
+/* colour harmony (p10zcb) */
+.harmrow .cshead { display: flex; align-items: center; gap: 6px; }
+.harmrow .cshead select { flex: 1; min-width: 0; font-size: 11.5px; }
+.harmrow .cshead button { padding: 1px 7px; }
+.harmrow .harmsw .swatch { width: 26px; height: 22px; }
+
+/* daily drawing idea (p10zzbb) */
+#startHub .hub-daily { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; padding: 16px 18px; margin-bottom: 18px; border-radius: 14px;
+  background: linear-gradient(120deg, rgba(79,195,255,.16), rgba(255,63,216,.14)); border: 1px solid rgba(120,200,255,.25); }
+#startHub .hub-daily .hd-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#startHub .hub-daily small { color: #8aa0b6; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; }
+#startHub .hub-daily b { font-size: 20px; color: #fff; }
+#startHub .hub-daily .hd-streak { color: #ffb86b; font-size: 12.5px; }
+#startHub .hub-daily .hd-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* first start: what do you want to make? (p10zx tutWelcome) */
+#tutWelcome .tw-make { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#tutWelcome .tw-make button { padding: 8px 6px; font-weight: 600; }

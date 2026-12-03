@@ -308,13 +308,13 @@ function init() {
   const STARTUP = [
     loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installBrushPack, installGpuMix, installAddonUI, installCustomP,       // core
     installMultiDoc, installSession, installAutoSave, installMobile, installTouchBar, installWelcome, installTutorials, installUpdater, // documents, start
-    installCloud, buildMenus,
+    installCloud, installBackup, buildMenus,
     installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installHistoryPanel, installKeys, installComicExport, installSticker, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
     installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
     installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installPoseLib, installReset,    // 3D, reset
-    installStartHub, installTemplates, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
-    installPhysics, installPagesPanel, installColorSets, installImgPalette, installBrushEditor, installToolAdvanced, installToolTune,
+    installStartHub, installTemplates, installDaily, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
+    installPhysics, installPagesPanel, installColorSets, installImgPalette, installHarmony, installBrushEditor, installToolAdvanced, installToolTune,
     installPaperTexture, installStudio, installDrafts, installLanguages, installSpeedCheck,                                                                 // last: they wrap the ones above
     buildMenus, buildToolbox, renderSwatches, restoreLayout
   ];

@@ -28,6 +28,12 @@ const fs = require('fs');
   }
   check('speed paint: 1080×1920, time-lapse on, vertical video', await SF(() => { const S = window.__sketchforge; return S.state.w === 1080 && S.state.h === 1920 && S.TL.on && S.TL.out.shape === 'vertical'; }));
   check('the guide is not in the export', await SF(() => { const S = window.__sketchforge; S.CMD.tpl_stickers(); const c = S.compositeFrame(0), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 4) if (d[i] < 250) return false; return true; }));
+  // first start: "What do you want to make?" choices
+  for (const [k, name] of [['comic', '4-panel comic'], ['anim', 'Bouncing ball'], ['stickers', 'Sticker sheet'], ['illust', 'My first drawing']]) {
+    await SF(k => { if (window.__sketchforge.TUT && window.__sketchforge.TUT.cur) window.__sketchforge.scope('tutEnd && tutEnd()'); window.__sketchforge.scope('makeStart')(k); }, k); await pg.waitForTimeout(400);
+    check(`first start choice ${k} opens "${name}"`, (await SF(() => window.__sketchforge.state.name)) === name);
+  }
+  check('Illustration starts the "first drawing" guide', await SF(() => !!(window.__sketchforge.TUT && window.__sketchforge.TUT.cur)));
   const html = '<body style="background:#333;margin:0">' + pics.map(([n, u]) => `<figure style="display:inline-block;margin:6px;color:#fff;font:12px sans-serif"><img src="${u}"><figcaption>${n}</figcaption></figure>`).join('') + '</body>';
   await pg.setContent(html); await pg.screenshot({ path: out + '/templates.png', fullPage: true });
   console.log(errors.length ? errors : 'no errors', ok.every(Boolean) && !errors.length ? 'PASS' : 'FAIL');
