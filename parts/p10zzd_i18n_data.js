@@ -426,6 +426,7 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+New in 3.x|ใหม่ใน 3.x|Nouveautés 3.x|Novedades 3.x|Novidades 3.x|Neu in 3.x|3.xの新機能|3.x 新功能|3.x 새 기능
 Auto backup to the cloud (on / off)|สำรองข้อมูลขึ้นคลาวด์อัตโนมัติ (เปิด / ปิด)|Sauvegarde auto dans le cloud (oui / non)|Copia automática en la nube (sí / no)|Backup automático na nuvem (liga / desliga)|Automatische Cloud-Sicherung (an / aus)|クラウド自動バックアップ（オン / オフ）|自动云备份（开 / 关）|클라우드 자동 백업 (켜기 / 끄기)
 Back up this drawing now|สำรองภาพนี้ตอนนี้|Sauvegarder ce dessin maintenant|Hacer copia de este dibujo ahora|Fazer backup deste desenho agora|Diese Zeichnung jetzt sichern|この絵を今すぐバックアップ|立即备份此画|지금 이 그림 백업
 Welcome! What do you want to make?|ยินดีต้อนรับ! อยากสร้างอะไร?|Bienvenue ! Que veux-tu créer ?|¡Bienvenido! ¿Qué quieres crear?|Bem-vindo! O que você quer criar?|Willkommen! Was möchtest du machen?|ようこそ！何を作りますか？|欢迎！你想创作什么？|환영합니다! 무엇을 만들고 싶나요?

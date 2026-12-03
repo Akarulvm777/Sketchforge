@@ -58,6 +58,7 @@ function hubNew(kind) {
 }
 const HUB_LEARN = [
   ['👋', 'Welcome tour', 'Where everything is', () => tutStart('welcome')],
+  ['🆕', 'New in 3.x', 'Speed paint, stickers, poses…', () => tutStart('n_speedpaint')],
   ['✏️', 'Your first drawing', 'Pen, colour, layers, save', () => tutStart('first')],
   ['🎞', 'Make an animation', 'One layer, onion skin, play', () => tutStart('animation')],
   ['🦴', 'Rig like Spine', 'Main part, hair & cloth bones', () => tutStart('spinerig')],
