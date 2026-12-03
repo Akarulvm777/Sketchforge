@@ -321,8 +321,11 @@ function tutWelcome() {
     <span>Or take the 2-minute tour of the app.</span><div><button class="primary" data-a="go">Start the tour</button><button data-a="all">All tutorials</button><button data-a="no">Later</button></div>`;
   w.onclick = e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const a = t.dataset.a, m = t.dataset.make; if (!a && !m) return; w.remove(); if (m && typeof makeStart === 'function') makeStart(m); else if (a === 'go') tutStart('welcome'); else if (a === 'all') tutCenter(); };
   document.body.appendChild(w);
-  setTimeout(() => { if (w.isConnected) w.classList.add('fade'); }, 60000);
-  setTimeout(() => w.remove(), 61000);
+  // it never stays in the way: tapping anywhere else in the app closes it (it sits over the right panels)
+  const away = e => { if (!w.isConnected) { document.removeEventListener('pointerdown', away, true); return; } if (!w.contains(e.target)) { w.remove(); document.removeEventListener('pointerdown', away, true); } };
+  setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
+  setTimeout(() => { if (w.isConnected) w.classList.add('fade'); }, 25000);
+  setTimeout(() => w.remove(), 26000);
 }
 /* first switch to Animation: "Is this your first time?" (until they tick "Don't ask again" or finish the tour) */
 const ANI_KEY = 'sketchforge.animintro.v1';
