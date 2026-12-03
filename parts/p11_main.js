@@ -313,7 +313,7 @@ function init() {
     installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
     installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installPoseLib, installReset,    // 3D, reset
-    installStartHub, installTemplates, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
+    installStartHub, installTemplates, installDaily, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
     installPhysics, installPagesPanel, installColorSets, installImgPalette, installHarmony, installBrushEditor, installToolAdvanced, installToolTune,
     installPaperTexture, installStudio, installDrafts, installLanguages, installSpeedCheck,                                                                 // last: they wrap the ones above
     buildMenus, buildToolbox, renderSwatches, restoreLayout

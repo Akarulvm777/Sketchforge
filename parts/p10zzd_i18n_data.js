@@ -426,6 +426,10 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Today's drawing idea|ไอเดียวาดรูปวันนี้|Idée de dessin du jour|Idea de dibujo de hoy|Ideia de desenho de hoje|Zeichenidee des Tages|今日のお題|今日绘画灵感|오늘의 그림 아이디어
+Draw it|วาดเลย|Dessine-la|Dibújalo|Desenhe|Zeichnen|描く|画吧|그리기
+Another idea|ไอเดียอื่น|Autre idée|Otra idea|Outra ideia|Andere Idee|別のお題|换一个|다른 아이디어
+Share|แชร์|Partager|Compartir|Compartilhar|Teilen|共有|分享|공유
 Colours that match|สีที่เข้ากัน|Couleurs assorties|Colores que combinan|Cores que combinam|Passende Farben|合う色|搭配的颜色|어울리는 색
 Complementary|สีตรงข้าม|Complémentaires|Complementarios|Complementares|Komplementär|補色|互补色|보색
 Analogous|สีใกล้เคียง|Analogues|Análogos|Análogas|Analog|類似色|类似色|유사색

@@ -17567,6 +17567,7 @@ const HELP_TIPS = [
   { q: 'sticker animated sticker telegram discord whatsapp apng webp transparent animation export emoji', t: 'Animated stickers', x: 'Animation › Export animation › Animated sticker (PNG or WebP): a transparent animated picture, 512 px with Sticker size ticked, for Telegram, Discord, WhatsApp and the web. It keeps soft edges and all colours, unlike GIF.', a: [['cmd', 'exportAnim', 'Export animation…']] },
   { q: 'pose poses 3d model library ready poses wave punch kick jump sit kneel crouch hero landing mirror save my pose reference figure', t: '3D pose library', x: 'In the 3D model panel, Poses has 30 ready poses in groups (Everyday, Action, Sitting & low, Manga): wave, punch, kick, jump, crouch, hero landing… ⇋ Mirror pose swaps left and right, ＋ Save my pose keeps your own poses for later.', a: [['cmd', 'show3d', 'Open the 3D model']] },
   { q: 'template templates starter ready made start file bouncing ball comic strip 4 panel yonkoma sticker sheet turnaround character sheet front side back speed paint vertical tiktok', t: 'Starter templates', x: 'Home › Starter templates (or File › Template): a bouncing-ball animation ready to play, a 4-panel comic, a sticker sheet, a character turnaround (front, side, back with height lines) and a vertical speed-paint page with time-lapse on. Help lines are on a Guide layer that is never exported.', a: [['cmd', 'tpl_bounce', 'Bouncing ball'], ['cmd', 'tpl_turnaround', 'Character turnaround'], ['cmd', 'tpl_stickers', 'Sticker sheet']] },
+  { q: 'daily drawing idea prompt challenge streak what to draw today inspiration no idea bored', t: 'Daily drawing idea', x: 'Home shows a new drawing idea every day. ✏️ Draw it opens a file for it; draw 5 strokes to keep your 🔥 streak (days in a row). 🎲 Another idea if you do not like it; Share opens the website to post your drawing.', a: [['cmd', 'dailyIdea', 'Show today\'s idea']] },
   { q: 'colour harmony matching colors colours that go together complementary analogous triad palette scheme which colour goes with', t: 'Colours that match (harmony)', x: 'In the Colour panel, under the wheel: Colours that match shows 5 colours that go with your main colour. Choose the rule (Complementary, Analogous, Triad, Split, Square, Shades, Warm & cool), tap a colour to use it, ＋ adds all 5 to your colour set.', a: [] },
   { q: 'history panel steps list undo many go back earlier version jump historique', t: 'History panel', x: 'Window › 🕘 History (Ctrl+Shift+H) lists every step of this file. Tap an older step to go back to it; the undone steps stay in grey, tap one to come forward again.', a: [['cmd', 'historyPanel', 'Open History']] },
   { q: 'colours from picture image photo palette extract colors from artwork colour set', t: 'Colours from a picture', x: 'Colour panel ⋯ › 🖼 Colours from a picture: choose a photo or artwork (or your drawing) and its main colours become a new colour set.', a: [['cmd', 'colorsFromImage', 'Colours from a picture…']] },
@@ -19262,7 +19263,7 @@ async function hubRender() {
   const sec = (title, more, body) => `<section class="hub-sec"><div class="hub-sec-h"><h3>${title}</h3>${more || ''}</div>${body}</section>`;
   let html = '';
   if (v === 'home') {
-    html = sec('Start something new', '', newCards)
+    html = (typeof dailyCard === 'function' ? dailyCard() : '') + sec('Start something new', '', newCards)
       + (typeof TEMPLATES !== 'undefined' ? sec('Starter templates', '<span class="muted small">Ready-made files: open one and start drawing</span>', `<div class="hub-new hub-tpl">${TEMPLATES.map(t => `<button data-tpl="${t.id}"><span>${t.ico}</span><b>${escHtml(t.name)}</b><small>${escHtml(t.sub)}</small></button>`).join('')}</div>`) : '')
       + sec('Continue drawing', files.length > 5 ? '<a href="#" data-v="projects">See all</a>' : '', `<div class="hub-files">${filesHtml}</div>`)
       + (drafts.length ? sec('📝 Drafts — not saved as files', '<span class="muted small">Kept inside Inkvessa only: deleted if you reinstall or reset it. Open one and use File › Save to keep it.</span>', `<div class="hub-files">${draftsHtml}</div>`) : '')
@@ -19284,6 +19285,7 @@ async function hubRender() {
   // actions
   main.querySelectorAll('[data-new]').forEach(b => b.onclick = () => hubNew(b.dataset.new));
   main.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => tplStart(b.dataset.tpl));
+  if (typeof dailyWire === 'function') dailyWire(main);
   main.querySelectorAll('[data-cmd]').forEach(b => b.onclick = e => { e.preventDefault(); const c = b.dataset.cmd; hubClose(); if (c === 'tutorials') CMD.tutorials ? CMD.tutorials() : null; else if (c === 'whatsNew') whatsNew(true); else if (CMD[c]) CMD[c](); });
   main.querySelectorAll('a[data-v]').forEach(a => a.onclick = e => { e.preventDefault(); HUB.view = a.dataset.v; hubRender(); });
   main.querySelectorAll('.hub-file').forEach(b => b.onclick = () => recentOpen(b.dataset.name));
@@ -19452,6 +19454,70 @@ function installTemplates() {
     const i = F[1].findIndex(x => Array.isArray(x) && /manga page/i.test(x[0]));
     F[1].splice(i < 0 ? 2 : i + 1, 0, ...TEMPLATES.map(t => [`${t.ico} Template: ${t.name}`, 'tpl_' + t.id]));
   }
+}
+
+/* ---------- Daily drawing idea + streak (3.15, Home screen) ----------
+   A new idea every day, the same for everyone on that date (dailyPrompt, pure: subject + twist chosen from the date),
+   at the top of Home. "✏️ Draw it" opens a new file named after the idea; drawing 5 strokes in it marks the day done
+   (endStroke wrapped, only for that file: DOCS.cur.daily = the date). 🔥 streak = days done in a row up to today
+   (dailyStreak, pure; yesterday still counts while today is not done yet). "🎲 Another idea" shows another one for
+   today; "Share" opens the website's Shared page. Kept in prefs daily.v1 = { days: ['YYYY-MM-DD'…], n: strokes today }. */
+const DAILY_SUBJECTS = ['a cat', 'a dragon', 'your favourite food', 'a robot', 'a tiny house', 'a fox', 'a wizard', 'a whale', 'a mushroom village', 'a knight', 'a teapot',
+  'a frog', 'a lighthouse', 'a ghost', 'a bunny', 'a spaceship', 'a mermaid', 'a tree', 'a bakery', 'a dinosaur', 'an owl', 'a superhero', 'a bee', 'a city at night',
+  'a sneaker', 'a jellyfish', 'a vampire', 'a cactus', 'a bicycle', 'a penguin', 'a castle', 'a snail', 'a pirate', 'a cloud', 'a monster', 'a train', 'a deer',
+  'your pet (real or dream)', 'a self-portrait', 'a witch', 'an octopus', 'a sandwich', 'a samurai', 'a hamster', 'a flower shop', 'an astronaut', 'a crow'];
+const DAILY_TWISTS = ['wearing a hat', 'made of candy', 'in the rain', 'as a monster', 'in pixel art', 'at sunset', 'in only 3 colours', 'from above', 'very tiny', 'very old',
+  'on holiday', 'in space', 'underwater', 'as a sticker', 'in a manga panel', 'with no outlines', 'that is sleepy', 'in a snow storm', 'made of glass', 'as a plant',
+  'in the future', 'in a magic forest', 'having a bad day', 'as a cute mascot', 'in one continuous line', 'glowing in the dark', 'in watercolour', 'with a friend',
+  'in a tiny world', 'as a robot', 'dancing', 'in 10 minutes', 'upside down', 'as a villain', 'in black and white', 'eating breakfast', 'with wings'];
+const dailyDate = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+/* pure: the idea for a date ('YYYY-MM-DD'); extra = 1, 2… for "another idea" */
+function dailyPrompt(date, extra = 0) {
+  let h = 2166136261; for (const ch of date + '#' + extra) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const s = DAILY_SUBJECTS[h % DAILY_SUBJECTS.length], t = DAILY_TWISTS[(h >>> 11) % DAILY_TWISTS.length];
+  return s[0].toUpperCase() + s.slice(1) + ' ' + t;
+}
+/* pure: days done in a row ending today (or yesterday, while today is still open) */
+function dailyStreak(days, today) {
+  const set = new Set(days), d = new Date(today + 'T12:00:00');
+  if (!set.has(today)) d.setDate(d.getDate() - 1);
+  let n = 0; while (set.has(dailyDate(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const DAILY = { extra: 0 };
+const dailyData = () => { const o = prefs.json('daily.v1', null) || {}; return { days: Array.isArray(o.days) ? o.days : [], n: o.n || 0, on: o.on || '' }; };
+function dailyCard() {
+  const today = dailyDate(), D = dailyData(), done = D.days.includes(today), streak = dailyStreak(D.days, today);
+  return `<div class="hub-daily"><div class="hd-main"><small>🎯 Today's drawing idea</small><b id="dailyText">${escHtml(dailyPrompt(today, DAILY.extra))}</b>
+    <span class="hd-streak">${streak ? `🔥 ${streak} day${streak > 1 ? 's' : ''} in a row` : 'Draw today to start a 🔥 streak'}${done ? ' · ✓ done today' : ''}</span></div>
+    <div class="hd-btns"><button type="button" data-daily="draw" class="primary">✏️ Draw it</button><button type="button" data-daily="other">🎲 Another idea</button><button type="button" data-daily="share">Share</button></div></div>`;
+}
+function dailyWire(root) {
+  root.querySelectorAll('[data-daily]').forEach(b => b.onclick = () => {
+    const a = b.dataset.daily;
+    if (a === 'other') { DAILY.extra++; const t = root.querySelector('#dailyText'); if (t) t.textContent = dailyPrompt(dailyDate(), DAILY.extra); return; }
+    if (a === 'share') { window.open(typeof hubSiteLink === 'function' ? hubSiteLink('shared.html') : 'https://akarulvm777.github.io/Sketchforge/shared.html', '_blank', 'noopener'); return; }
+    const idea = dailyPrompt(dailyDate(), DAILY.extra);
+    if (typeof hubClose === 'function') hubClose();
+    newDocument(1600, 1600, 1, 12, false, 'Daily – ' + idea);
+    if (DOCS.cur) DOCS.cur.daily = dailyDate();
+    toast('Today: ' + idea + '. Draw 5 strokes to keep your 🔥 streak.', 5000);
+  });
+}
+function installDaily() {
+  const es0 = endStroke; endStroke = function (cancel) {
+    const was = stroke; const out = es0.apply(this, arguments);
+    if (was && !cancel && typeof DOCS !== 'undefined' && DOCS.cur && DOCS.cur.daily === dailyDate()) {
+      const today = dailyDate(), D = dailyData();
+      if (!D.days.includes(today)) {
+        D.n = D.on === today ? D.n + 1 : 1; D.on = today;
+        if (D.n >= 5) { D.days.push(today); D.days = D.days.slice(-400); toast(`🔥 ${dailyStreak(D.days, today)} day streak! Come back tomorrow for a new idea.`, 4000); }
+        prefs.setJson('daily.v1', D);
+      }
+    }
+    return out;
+  };
+  CMD.dailyIdea = () => { if (typeof hubOpen === 'function') hubOpen('home'); };
 }
 
 /* ---------- 3.0 "Studio" look helpers ----------
@@ -19939,6 +20005,10 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Today's drawing idea|ไอเดียวาดรูปวันนี้|Idée de dessin du jour|Idea de dibujo de hoy|Ideia de desenho de hoje|Zeichenidee des Tages|今日のお題|今日绘画灵感|오늘의 그림 아이디어
+Draw it|วาดเลย|Dessine-la|Dibújalo|Desenhe|Zeichnen|描く|画吧|그리기
+Another idea|ไอเดียอื่น|Autre idée|Otra idea|Outra ideia|Andere Idee|別のお題|换一个|다른 아이디어
+Share|แชร์|Partager|Compartir|Compartilhar|Teilen|共有|分享|공유
 Colours that match|สีที่เข้ากัน|Couleurs assorties|Colores que combinan|Cores que combinam|Passende Farben|合う色|搭配的颜色|어울리는 색
 Complementary|สีตรงข้าม|Complémentaires|Complementarios|Complementares|Komplementär|補色|互补色|보색
 Analogous|สีใกล้เคียง|Analogues|Análogos|Análogas|Analog|類似色|类似色|유사색
@@ -20432,7 +20502,7 @@ function init() {
     installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
     installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installPoseLib, installReset,    // 3D, reset
-    installStartHub, installTemplates, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
+    installStartHub, installTemplates, installDaily, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
     installPhysics, installPagesPanel, installColorSets, installImgPalette, installHarmony, installBrushEditor, installToolAdvanced, installToolTune,
     installPaperTexture, installStudio, installDrafts, installLanguages, installSpeedCheck,                                                                 // last: they wrap the ones above
     buildMenus, buildToolbox, renderSwatches, restoreLayout
