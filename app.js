@@ -17188,6 +17188,54 @@ function installCloud() {
   Storage.prototype.setItem = function (k, v) { ls.call(this, k, v); if (this === window.localStorage && typeof k === 'string' && k.startsWith('sketchforge.') && !SYNC_SKIP.test(k) && !k.startsWith('sketchforge.cloudsync')) settingsChanged(); };
 }
 
+/* ---------- Auto cloud backup (3.15, ☁ Account) ----------
+   When signed in, the drawing you are working on is copied to your cloud by itself, at most every 10 minutes and only
+   when it changed since its last copy, after 10 s without touching the screen (never during a stroke). It goes next to
+   your cloud files as "Backup – <name>" (cloud bucket docs/<uid>/, same as File › Save to cloud, with a preview), so
+   ☁ Account › My cloud files can open it on any device. backupDue (pure) decides. ☁ Account › Auto backup on / off
+   (prefs cloudbackup.v1, on by default); the menu shows the last backup time. */
+const BACKUP = { every: 10 * 60e3, quiet: 10e3, last: {}, changed: {}, busy: false, at: 0 };
+/* pure: should the current drawing be backed up now? */
+function backupDue(o) {
+  return !!(o.on && o.signedIn && !o.busy && o.changedAt && o.changedAt > (o.lastAt || 0) && o.now - (o.lastAt || 0) >= o.every && o.quietFor >= o.quiet);
+}
+const backupOn = () => prefs.get('cloudbackup.v1', '1') !== '0';
+const backupDocId = () => (typeof DOCS !== 'undefined' && DOCS.cur ? (DOCS.cur.id || (DOCS.cur.id = 'd' + Math.random().toString(36).slice(2))) : 'one');
+async function backupNow(force) {
+  if (BACKUP.busy || typeof SB !== 'function' || !SB().ready || !SB().user()) return false;
+  const id = backupDocId(), name = 'Backup – ' + (state.name || 'Untitled');
+  BACKUP.busy = true;
+  try {
+    const doc = await buildDocObject(), blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
+    if (blob.size > 50 * 1024 * 1024) return false; // too big for the cloud: the device keeps it (session + auto-save)
+    await SB().upload('docs', docKey(name), blob, 'application/json');
+    try {
+      const c = compositeFrame(state.frame, { scale: Math.min(1, 320 / Math.max(state.w, state.h)) });
+      await SB().upload('docs', docKey(name).replace(/\.sketchforge$/, '.png'), await canvasToBlob(c), 'image/png');
+    } catch (e) { /* the preview is optional */ }
+    BACKUP.last[id] = Date.now(); BACKUP.at = Date.now();
+    if (force) toast(`"${state.name}" backed up to your cloud ✓`);
+    return true;
+  } catch (e) { if (force) toast('Backup failed: ' + e.message, 5000); return false; }
+  finally { BACKUP.busy = false; }
+}
+function backupTick() {
+  const id = backupDocId();
+  if (backupDue({ on: backupOn(), signedIn: typeof SB === 'function' && SB().ready && !!SB().user(), busy: BACKUP.busy || !!stroke || !!active || exporting,
+    changedAt: BACKUP.changed[id], lastAt: BACKUP.last[id], now: Date.now(), every: BACKUP.every, quietFor: performance.now() - (lastInputAt || 0), quiet: BACKUP.quiet })) backupNow(false);
+}
+function installBackup() {
+  hookAfter('markDirty', () => { BACKUP.changed[backupDocId()] = Date.now(); });
+  setInterval(backupTick, 30e3);
+  CMD.backupToggle = () => { prefs.set('cloudbackup.v1', backupOn() ? '0' : '1'); buildMenus(); toast('Auto cloud backup ' + (backupOn() ? 'on: your drawing is copied to your cloud every 10 minutes while you work' : 'off')); };
+  CMD.backupNow = () => { if (typeof needLogin === 'function' && !needLogin(() => backupNow(true))) return; backupNow(true); };
+  const A = MENUS.find(m => m[0] === '☁ Account');
+  if (A && !A[1].some(x => Array.isArray(x) && x[1] === 'backupToggle')) {
+    const i = A[1].findIndex(x => Array.isArray(x) && x[1] === 'cloudOpen');
+    A[1].splice(i < 0 ? A[1].length : i + 1, 0, ['Auto backup to the cloud (on / off)', 'backupToggle'], ['Back up this drawing now', 'backupNow']);
+  }
+}
+
 /* ---------- Tutorials: guided tours of the whole app ----------
    Help › Tutorials opens the tutorial centre. A tutorial is a list of steps; each step can spotlight a part of
    the interface (el: CSS selector, or a list — the first visible one is used), explain it (t, x), prepare the
@@ -17569,6 +17617,7 @@ const HELP_TIPS = [
   { q: 'sticker animated sticker telegram discord whatsapp apng webp transparent animation export emoji', t: 'Animated stickers', x: 'Animation › Export animation › Animated sticker (PNG or WebP): a transparent animated picture, 512 px with Sticker size ticked, for Telegram, Discord, WhatsApp and the web. It keeps soft edges and all colours, unlike GIF.', a: [['cmd', 'exportAnim', 'Export animation…']] },
   { q: 'pose poses 3d model library ready poses wave punch kick jump sit kneel crouch hero landing mirror save my pose reference figure', t: '3D pose library', x: 'In the 3D model panel, Poses has 30 ready poses in groups (Everyday, Action, Sitting & low, Manga): wave, punch, kick, jump, crouch, hero landing… ⇋ Mirror pose swaps left and right, ＋ Save my pose keeps your own poses for later.', a: [['cmd', 'show3d', 'Open the 3D model']] },
   { q: 'template templates starter ready made start file bouncing ball comic strip 4 panel yonkoma sticker sheet turnaround character sheet front side back speed paint vertical tiktok', t: 'Starter templates', x: 'Home › Starter templates (or File › Template): a bouncing-ball animation ready to play, a 4-panel comic, a sticker sheet, a character turnaround (front, side, back with height lines) and a vertical speed-paint page with time-lapse on. Help lines are on a Guide layer that is never exported.', a: [['cmd', 'tpl_bounce', 'Bouncing ball'], ['cmd', 'tpl_turnaround', 'Character turnaround'], ['cmd', 'tpl_stickers', 'Sticker sheet']] },
+  { q: 'backup back up cloud automatic auto save lose drawing lost files ipad broken safe copy', t: 'Auto cloud backup', x: 'Sign in (☁ Account) and your drawing is copied to your cloud by itself every 10 minutes while you work, as "Backup – name". Open it on any device with ☁ Account › My cloud files. Turn it off or back up now in the ☁ Account menu.', a: [['cmd', 'account', 'Sign in / my account']] },
   { q: 'daily drawing idea prompt challenge streak what to draw today inspiration no idea bored', t: 'Daily drawing idea', x: 'Home shows a new drawing idea every day. ✏️ Draw it opens a file for it; draw 5 strokes to keep your 🔥 streak (days in a row). 🎲 Another idea if you do not like it; Share opens the website to post your drawing.', a: [['cmd', 'dailyIdea', 'Show today\'s idea']] },
   { q: 'colour harmony matching colors colours that go together complementary analogous triad palette scheme which colour goes with', t: 'Colours that match (harmony)', x: 'In the Colour panel, under the wheel: Colours that match shows 5 colours that go with your main colour. Choose the rule (Complementary, Analogous, Triad, Split, Square, Shades, Warm & cool), tap a colour to use it, ＋ adds all 5 to your colour set.', a: [] },
   { q: 'history panel steps list undo many go back earlier version jump historique', t: 'History panel', x: 'Window › 🕘 History (Ctrl+Shift+H) lists every step of this file. Tap an older step to go back to it; the undone steps stay in grey, tap one to come forward again.', a: [['cmd', 'historyPanel', 'Open History']] },
@@ -20014,6 +20063,8 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Auto backup to the cloud (on / off)|สำรองข้อมูลขึ้นคลาวด์อัตโนมัติ (เปิด / ปิด)|Sauvegarde auto dans le cloud (oui / non)|Copia automática en la nube (sí / no)|Backup automático na nuvem (liga / desliga)|Automatische Cloud-Sicherung (an / aus)|クラウド自動バックアップ（オン / オフ）|自动云备份（开 / 关）|클라우드 자동 백업 (켜기 / 끄기)
+Back up this drawing now|สำรองภาพนี้ตอนนี้|Sauvegarder ce dessin maintenant|Hacer copia de este dibujo ahora|Fazer backup deste desenho agora|Diese Zeichnung jetzt sichern|この絵を今すぐバックアップ|立即备份此画|지금 이 그림 백업
 Welcome! What do you want to make?|ยินดีต้อนรับ! อยากสร้างอะไร?|Bienvenue ! Que veux-tu créer ?|¡Bienvenido! ¿Qué quieres crear?|Bem-vindo! O que você quer criar?|Willkommen! Was möchtest du machen?|ようこそ！何を作りますか？|欢迎！你想创作什么？|환영합니다! 무엇을 만들고 싶나요?
 Stickers|สติกเกอร์|Autocollants|Stickers|Adesivos|Sticker|ステッカー|贴纸|스티커
 Or take the 2-minute tour of the app.|หรือดูทัวร์แอป 2 นาที|Ou fais la visite de l'app en 2 minutes.|O haz el recorrido de 2 minutos.|Ou faça o tour de 2 minutos.|Oder mach die 2-Minuten-Tour.|または2分間のツアーへ。|或者看看2分钟导览。|또는 2분 둘러보기.
@@ -20509,7 +20560,7 @@ function init() {
   const STARTUP = [
     loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installBrushPack, installGpuMix, installAddonUI, installCustomP,       // core
     installMultiDoc, installSession, installAutoSave, installMobile, installTouchBar, installWelcome, installTutorials, installUpdater, // documents, start
-    installCloud, buildMenus,
+    installCloud, installBackup, buildMenus,
     installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installHistoryPanel, installKeys, installComicExport, installSticker, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
     installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
     installAnimPlus, installShapeTween, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,

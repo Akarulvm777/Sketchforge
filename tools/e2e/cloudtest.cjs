@@ -75,6 +75,13 @@ const api = http.createServer((q, r) => {
   await pg.mouse.move(600, 400); await pg.mouse.down(); await pg.mouse.move(700, 450, { steps: 5 }); await pg.mouse.up();
   await E(() => { window.__sketchforge.state.name = 'Cloud test'; window.__sketchforge.CMD.cloudSave(); }); await pg.waitForTimeout(1200);
   check('saved to the cloud (drawing + preview)', Object.keys(db.store).some(k => k.endsWith('u-1/Cloud test.sketchforge')) && Object.keys(db.store).some(k => k.endsWith('Cloud test.png')));
+  // auto cloud backup (3.15): due after a change + quiet time; makes "Backup – <name>" next to the cloud files
+  check('auto backup menu', await E(() => window.__sketchforge.MENUS.find(m => m[0] === '☁ Account')[1].some(x => Array.isArray(x) && x[1] === 'backupToggle')));
+  await pg.mouse.move(620, 420); await pg.mouse.down(); await pg.mouse.move(720, 470, { steps: 5 }); await pg.mouse.up();
+  await E(() => { const S = window.__sketchforge; S.scope('BACKUP.every = 0; BACKUP.quiet = 0'); S.scope('backupTick()'); }); await pg.waitForTimeout(1500);
+  check('auto backup uploaded the changed drawing', Object.keys(db.store).some(k => k.endsWith('u-1/Backup – Cloud test.sketchforge'.replace(/[^\w\- /.]+/g, '_'))) || Object.keys(db.store).some(k => /u-1\/Backup _ Cloud test\.sketchforge$/.test(k)));
+  const nb = Object.keys(db.store).length; await E(() => window.__sketchforge.scope('backupTick()')); await pg.waitForTimeout(800);
+  check('no second backup while nothing changed', Object.keys(db.store).length === nb);
   await E(() => window.__sketchforge.CMD.cloudOpen()); await pg.waitForTimeout(800);
   check('cloud files list', (await pg.textContent('#cloudFilesDlg')).includes('Cloud test'));
   await pg.screenshot({ path: out + '/cloud_files.png' });

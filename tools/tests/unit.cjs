@@ -162,6 +162,13 @@ const TESTS = {
   },
   'speed check parts (speedTop)': () => speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2) === 'b 300 · a 10' && speedTop({}) === '—' || speedTop({ a: 10.4, b: 300, c: 0.2, d: 5 }, 2),
   'history panel jump (histJumpPlan)': () => histJumpPlan(5, 2, 0) === -3 && histJumpPlan(2, 5, 4) === 3 && histJumpPlan(2, 9, 4) === 4 && histJumpPlan(3, -1, 0) === -3 && histJumpPlan(3, 3, 2) === 0 || 'plan',
+  'auto cloud backup (backupDue)': () => {
+    const o = { on: true, signedIn: true, busy: false, changedAt: 5000, lastAt: 0, now: 700000, every: 600000, quietFor: 20000, quiet: 10000 };
+    if (!backupDue(o)) return 'due';
+    for (const [k, v] of [['on', false], ['signedIn', false], ['busy', true], ['changedAt', 0], ['quietFor', 2000]]) if (backupDue({ ...o, [k]: v })) return 'not due when ' + k + '=' + v;
+    if (backupDue({ ...o, lastAt: 6000 })) return 'unchanged since the last backup';
+    return !backupDue({ ...o, lastAt: 4000, now: 300000 }) || 'not before 10 minutes';
+  },
   'daily drawing idea (dailyPrompt, dailyStreak)': () => {
     if (dailyPrompt('2026-12-03') !== dailyPrompt('2026-12-03')) return 'same idea all day';
     const week = new Set(['01', '02', '03', '04', '05', '06', '07'].map(d => dailyPrompt('2026-12-' + d))); if (week.size < 6) return 'ideas change every day';
