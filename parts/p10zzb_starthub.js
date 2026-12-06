@@ -52,6 +52,7 @@ const hubAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m <
 function hubNew(kind) {
   hubClose();
   if (kind === 'manga') return newMangaPage();
+  if (kind === 'pixel') return pixelDialog('art');
   if (kind === 'webtoon') { newDocument(800, 6400, 1, 12, false, 'Webtoon'); state.projectType = 'comic'; setMode('draw', true); refreshAll(); fit(); return; }
   if (typeof newSetType === 'function') newSetType(kind === 'anim' ? 'anim' : kind === 'comic' ? 'comic' : 'illust');
   $('#newDialog').showModal();
@@ -92,6 +93,7 @@ async function hubRender() {
     <button data-new="manga"><span>📖</span><b>Manga / comic</b><small>Pages, panels, tones</small></button>
     <button data-new="anim"><span>🎞</span><b>Animation</b><small>Timeline, onion skin</small></button>
     <button data-new="webtoon"><span>📜</span><b>Webtoon</b><small>A long vertical strip</small></button>
+    <button data-new="pixel"><span>🟩</span><b>Pixel art</b><small>Crisp pixels, sprites, game tiles</small></button>
     <button data-cmd="open"><span>📂</span><b>Open a file</b><small>.sketchforge, PSD, images</small></button></div>`;
   const changes = (typeof APP_CHANGES !== 'undefined' ? APP_CHANGES : []).slice(0, 3);
   const news = changes.map(c => `<div class="hub-news"><b>${escHtml(c.title[0].toUpperCase() + c.title.slice(1))}</b><p>${escHtml(c.items[0]).slice(0, 220)}${c.items[0].length > 220 ? '…' : ''}</p></div>`).join('');

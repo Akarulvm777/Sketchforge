@@ -38,7 +38,17 @@ function tpBalloon(g, kind) {
   g.fillStyle = TP_INK; g.font = '9px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(kind === 'spike' ? 'WOW!' : kind === 'thought' ? 'hmm…' : 'Hello!', 75, 15);
 }
+const tpPix = (g, pts, col) => { g.fillStyle = col || TP_INK; for (const [x, y] of pts) g.fillRect(x * 2, y * 2 + 1, 2, 2); };
 const TP_DRAW = {
+  /* pixel art (3.16): square pixels on a faint grid */
+  pxpen: g => tpPix(g, pxPerfect(pxLine(4, 10, 40, 2)).concat(pxLine(40, 2, 70, 9).slice(1))),
+  pxeraser: g => { tpPix(g, pxLine(2, 4, 72, 4).concat(pxLine(2, 5, 72, 5)), 'rgba(255,255,255,.5)'); g.clearRect(30, 0, 40, 30); },
+  pxdither: g => { const p = []; for (let y = 1; y < 9; y++) for (let x = 2; x < 72; x++) if (pxDither(x, y, 'checker')) p.push([x, y]); tpPix(g, p); },
+  pxshade: g => { ['#f4c08a', '#d8955c', '#a8663a', '#6e3d22'].forEach((c, i) => tpPix(g, pxEllipse(6 + i * 14, 2, 17 + i * 14, 12, true), c)); },
+  pxline: g => tpPix(g, pxLine(3, 12, 72, 1)),
+  pxrect: g => { const o = []; for (let x = 20; x <= 55; x++) o.push([x, 2], [x, 12]); for (let y = 2; y <= 12; y++) o.push([20, y], [55, y]); tpPix(g, o); },
+  pxellipse: g => tpPix(g, pxEllipse(22, 1, 52, 13)),
+  pxfill: g => { tpPix(g, pxEllipse(22, 1, 52, 13, true), TP_ACC); tpPix(g, pxEllipse(22, 1, 52, 13)); },
   /* comic panels */
   fr_rect: g => { tpStroke(g, 1.8); [[6, 3, 52, 24], [62, 3, 38, 24], [104, 3, 40, 24]].forEach(r => g.strokeRect(...r)); },
   fr_cut: g => { tpStroke(g, 1.8); g.strokeRect(20, 3, 110, 24); g.setLineDash([3, 3]); g.strokeStyle = TP_ACC; g.beginPath(); g.moveTo(70, 1); g.lineTo(82, 29); g.stroke(); g.setLineDash([]); },

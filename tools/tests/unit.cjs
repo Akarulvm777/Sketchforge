@@ -179,6 +179,32 @@ const TESTS = {
     if (dailyStreak(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'], '2027-01-01') !== 5) return 'across the new year';
     return dailyStreak([], '2026-12-03') === 0 && dailyDate(new Date(2026, 0, 5)) === '2026-01-05' || 'empty / date';
   },
+  'pixel art (pxLine, pxPerfect, pxEllipse, pxDither, pxFlood, pxShade, pxSheetLayout)': () => {
+    const l = pxLine(0, 0, 5, 2); if (l.length !== 6 || l[0].join() !== '0,0' || l[5].join() !== '5,2') return 'line ' + JSON.stringify(l);
+    for (let i = 1; i < l.length; i++) if (Math.abs(l[i][0] - l[i - 1][0]) > 1 || Math.abs(l[i][1] - l[i - 1][1]) > 1) return 'line has gaps';
+    if (pxLine(3, 3, 3, 3).length !== 1) return 'one point';
+    const pp = pxPerfect([[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]]); if (JSON.stringify(pp) !== '[[0,0],[1,1],[2,2]]') return 'pixel-perfect drops L corners: ' + JSON.stringify(pp);
+    if (pxPerfect([[0, 0], [1, 0], [2, 0]]).length !== 3) return 'straight lines kept';
+    const e = pxEllipse(0, 0, 9, 9), k = new Set(e.map(p => p.join()));
+    if (!k.has('0,4') && !k.has('0,5')) return 'circle touches the left side';
+    if (k.has('0,0') || k.has('4,4')) return 'circle: no corner, hollow inside';
+    if (!e.every(([x, y]) => x >= 0 && x <= 9 && y >= 0 && y <= 9)) return 'circle inside its box';
+    if (pxEllipse(0, 0, 9, 9, true).length <= e.length) return 'filled ellipse';
+    let n = 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) n += pxDither(x, y, 'checker'); if (n !== 8) return 'checker 50 %';
+    n = 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) n += pxDither(x, y, '25'); if (n !== 4) return 'dither 25 %';
+    n = 0; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) n += pxDither(x, y, '75'); if (n !== 12) return 'dither 75 %';
+    const d = new Uint8ClampedArray(4 * 4 * 4); const set = (x, y) => { d.set([255, 0, 0, 255], (y * 4 + x) * 4); };
+    for (let y = 0; y < 4; y++) set(2, y); set(0, 0); // a red wall at x = 2, a lone red pixel at 0,0
+    if (pxFlood(d, 4, 4, 1, 1).length !== 7) return 'fill stops at the wall: ' + pxFlood(d, 4, 4, 1, 1).length;
+    if (pxFlood(d, 4, 4, 2, 0).length !== 4) return 'fill the wall only';
+    if (pxFlood(d, 4, 4, 2, 0, true).length !== 5) return 'same colour everywhere';
+    const pal = ['#000000', '#555555', '#aaaaaa', '#ffffff'];
+    if (pxShade('#aaaaaa', 'dark', pal) !== '#555555' || pxShade('#aaaaaa', 'light', pal) !== '#ffffff' || pxShade('#000000', 'dark', pal) !== '#000000') return 'shade along the palette';
+    const dk = hexToHsv(pxShade('#cc8844', 'dark', [])), c0 = hexToHsv('#cc8844'); if (dk.v >= c0.v) return 'shade darker by value';
+    if (hexToHsv(pxShade('#cc8844', 'light', [])).v <= c0.v) return 'shade lighter by value';
+    const L = pxSheetLayout(10, 32, 16); if (L.cols !== 8 || L.rows !== 2 || L.w !== 256 || L.h !== 32 || L.frames[9].x !== 32 || L.frames[9].y !== 16) return 'sheet ' + JSON.stringify(L).slice(0, 80);
+    return pxSheetLayout(4, 16, 16).w === 64 || 'small sheet in one row';
+  },
   'colour harmony (harmonyColors)': () => {
     for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
     const comp = hexToHsv(harmonyColors('#ff0000', 'comp')[1]); if (Math.abs(comp.h - 180) > 2) return 'complement of red is cyan: ' + comp.h;

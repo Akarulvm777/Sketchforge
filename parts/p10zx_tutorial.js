@@ -317,7 +317,7 @@ function tutWelcome() {
   tutState.seen = true; tutSave();
   const w = document.createElement('div'); w.id = 'tutWelcome';
   // 3.15: first start asks what they want to make, and opens a ready file + its guide (makeStart, p10zzba_templates)
-  w.innerHTML = `<b>👋 Welcome! What do you want to make?</b><div class="tw-make"><button data-make="illust">🖼 Illustration</button><button data-make="comic">🗯 Comic</button><button data-make="anim">🎞 Animation</button><button data-make="stickers">🏷 Stickers</button></div>
+  w.innerHTML = `<b>👋 Welcome! What do you want to make?</b><div class="tw-make"><button data-make="illust">🖼 Illustration</button><button data-make="comic">🗯 Comic</button><button data-make="anim">🎞 Animation</button><button data-make="stickers">🏷 Stickers</button><button data-make="pixel">🟩 Pixel art</button><button data-make="sprite">🏃 Sprite animation</button><button data-make="game">🧱 Game tiles</button></div>
     <span>Or take the 2-minute tour of the app.</span><div><button class="primary" data-a="go">Start the tour</button><button data-a="all">All tutorials</button><button data-a="no">Later</button></div>`;
   w.onclick = e => { const t = e.target.closest && e.target.closest('button'); if (!t) return; const a = t.dataset.a, m = t.dataset.make; if (!a && !m) return; w.remove(); if (m && typeof makeStart === 'function') makeStart(m); else if (a === 'go') tutStart('welcome'); else if (a === 'all') tutCenter(); };
   document.body.appendChild(w);

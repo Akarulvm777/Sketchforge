@@ -205,7 +205,7 @@ async function anSpriteSheet(scale, transparent) {
   const fr = anExportFrames(), n = fr.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
   const w = Math.max(1, Math.round(state.w * scale)), h = Math.max(1, Math.round(state.h * scale));
   if (cols * w > 16384 || rows * h > 16384) throw new Error('sprite sheet too big — choose a smaller size');
-  const c = makeCanvas(cols * w, rows * h), g = c.getContext('2d');
+  const c = makeCanvas(cols * w, rows * h), g = c.getContext('2d'); if (state.pixelArt) g.imageSmoothingEnabled = false;
   fr.forEach((f, i) => g.drawImage(compositeFrame(f, { skipPaper: transparent }), (i % cols) * w, Math.floor(i / cols) * h, w, h));
   download(await canvasToBlob(c), state.name.replace(/[^\w\- ]+/g, '_') + `_sheet_${cols}x${rows}.png`);
 }

@@ -1407,5 +1407,13 @@ body.hub-open #menubar { z-index: 9002; }
 #startHub .hub-daily .hd-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* first start: what do you want to make? (p10zx tutWelcome) */
-#tutWelcome .tw-make { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#tutWelcome .tw-make { display: grid; grid-template-columns: 1fr 1fr; max-height: 46vh; overflow: auto; gap: 6px; }
 #tutWelcome .tw-make button { padding: 8px 6px; font-weight: 600; }
+/* Pixel art studio (3.16): crisp pixels when zoomed in a pixel file; tile preview window */
+body.pixel-doc #stage canvas, body.pixel-doc #stage img { image-rendering: pixelated; image-rendering: crisp-edges; }
+body.pixel-doc #stage canvas { image-rendering: pixelated; }
+.tilewin { width: 270px; height: auto; resize: none; }
+.tilewin .tileview { display: block; margin: 8px auto 2px; max-width: 250px; image-rendering: pixelated; background: repeating-conic-gradient(#8884 0 25%, #0000 0 50%) 0 0 / 12px 12px; }
+#pixelDlg .pxkind { display: flex; gap: 4px; margin: 8px 0; flex-wrap: wrap; }
+#pixelDlg .pxkind button { flex: 1; min-width: 120px; padding: 10px 6px; }
+#pixelDlg .pxkind button.on { outline: 2px solid var(--accent, #c8875a); }

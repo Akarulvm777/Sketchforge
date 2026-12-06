@@ -87,6 +87,9 @@ function makeStart(kind) {
   if (kind === 'illust') { newDocument(1600, 1600, 1, 12, false, 'My first drawing'); if (typeof tutStart === 'function') tutStart('first'); return; }
   if (kind === 'comic') { tplStart('strip'); toast('A 4-panel comic is ready: draw on the Ink layer, then add balloons with the Text tool. Help › 📚 Tutorials › Manga page shows more.', 6000); return; }
   if (kind === 'anim') { tplStart('bounce'); toast('Press ▶ to play the bouncing ball, then draw your own frames. Help › 📚 Tutorials › Make an animation walks you through it.', 6000); return; }
+  if (kind === 'pixel') { pixelNew('art', { size: 32, palette: 1 }); toast('A 32 × 32 pixel canvas: zoom in and draw with the Pixel pen. Help › 📚 Tutorials › Pixel art shows more.', 6000); return; }
+  if (kind === 'sprite') { pixelNew('sprite', { fw: 32, frames: 8, fps: 8, palette: 1 }); toast('8 frames of 32 × 32: draw one pose per frame (onion skin shows the last one), press ▶ to play. Pixel › Export sprite sheet makes a game-ready sheet.', 7000); return; }
+  if (kind === 'game') { pixelNew('tiles', { tile: 16, cols: 8, rows: 8, palette: 3 }); toast('A tileset of 16 × 16 tiles. Pixel › Tile preview checks that a tile repeats without seams.', 6000); return; }
   if (kind === 'stickers') { tplStart('stickers'); toast('One sticker per box. When it moves: Animation › Export animation › Animated sticker.', 6000); return; }
 }
 function installTemplates() {

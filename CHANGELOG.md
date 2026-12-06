@@ -4,6 +4,16 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.16: pixel art studio — sprites and game tiles
+
+- New **Pixel** menu, Home card and first-start choices: **Pixel art** (16–256 px), **Sprite animation** (frame size, number of frames, speed; onion skin on) or **Game tileset** (tile size × tiles, with a tile grid that is never exported).
+- Pixel files show crisp, sharp pixels when you zoom in, with a **pixel grid**.
+- New **Pixel art** tools: Pixel pen (1–8 px squares, **Pixel-perfect** lines without extra corner pixels), Pixel eraser, **Dither pen** (checker / 25 % / 75 % / lines), **Shade pen** (each pixel one step darker or lighter, following your palette), Pixel line, rectangle and ellipse, and an exact **Pixel fill** (no blurry edges). All of them work with Symmetry and selections.
+- 5 retro palettes made for pixel art.
+- **Tile preview**: your tile repeated 3 × 3 to check that it joins without seams.
+- Exports keep pixels sharp: **Export bigger PNG** (×2 to ×16), the animation export has 200 / 400 / 800 % sizes, and **Export sprite sheet + JSON** gives one picture with every frame plus a file that game engines can read (frame boxes, size, speed).
+- New tutorial: Help › 📚 Tutorials › Pixel art, sprites and game tiles.
+
 ## 3.15: Daily ideas, matching colours, cloud backup and tutorials for everything new
 - 🎯 A new drawing idea every day on the Home screen: ✏️ Draw it opens a file for it, 5 strokes keep your 🔥 streak going, 🎲 Another idea if you want a different one.
 - Colours that match: under the colour wheel, 5 colours that go with your main colour (complementary, analogous, triad, split, square, shades, warm & cool); tap one to use it, ＋ adds them to your colour set.
