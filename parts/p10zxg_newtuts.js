@@ -4,6 +4,12 @@
    points at the real button where there is one (a list of selectors: the first visible wins, '#viewport' as the
    fallback for phones) and most have "Show me". tuttest checks every target on desktop and phone. */
 const NEW_TUTORIALS = [
+  { id: 'n_pixel', icon: '🟩', title: 'Pixel art, sprites and game tiles', desc: 'Crisp pixel tools, sprite sheets for games, seamless tiles.', steps: [
+    { el: [menuEl('Pixel')[0], '#viewport'], t: 'Start a pixel file', x: 'Menu <b>Pixel</b> (or Home › 🟩 Pixel art): choose <b>Pixel art</b> (16–256 px), <b>Sprite animation</b> (frame size × frames, onion skin on) or <b>Game tileset</b> (tiles with a grid that is never exported). Pick a retro palette too.', demo: ['Make a 32 × 32 file', () => pixelNew('art', { size: 32, palette: 1 })] },
+    { el: ['#toolbox [data-group=pixel]', '#viewport'], t: 'Pixel tools', x: '<b>Pixel pen</b> paints whole square pixels; <b>Pixel-perfect</b> removes the extra corner pixels so lines stay 1 pixel thin. Also: eraser, <b>Dither</b> (checker patterns), <b>Shade</b> (one step darker / lighter), line, rectangle, ellipse and an exact <b>fill</b>.', demo: ['Choose the Pixel pen', () => { selectGroup('pixel'); selectTool('pxpen'); }] },
+    { el: ['#viewport'], t: 'Grid and tiles', x: 'Zoom in: the <b>pixel grid</b> appears (Pixel › Pixel grid). For game tiles, <b>Pixel › 🔲 Tile preview</b> repeats your picture 3 × 3 so you can see seams.', demo: ['Open a tileset', () => { pixelNew('tiles', { tile: 16, cols: 8, rows: 8, palette: 3 }); tilePreview(true); }] },
+    { el: [menuEl('Pixel')[0], '#viewport'], t: 'Export for games and posts', x: '<b>Export bigger PNG</b> scales ×2 … ×16 with sharp pixels (no blur). <b>Export sprite sheet + JSON</b> makes one picture with every frame plus a JSON file (frame boxes, size, fps) for game engines.' }
+  ] },
   { id: 'n_speedpaint', icon: '📱', title: 'Speed-paint videos', desc: 'Record, export for TikTok / Reels, share.', steps: [
     { el: ['#tlBtn', '#viewport'], t: 'Recording is on', x: '<b>● REC Time-lapse</b> records your drawing in the background (a picture after almost every stroke). Tap it to turn it on / off.' },
     { el: ['#tlBtn .caret', '#tlBtn', '#viewport'], t: 'Export the video', x: 'Tap <b>▾</b>: choose the length and the shape — <b>Vertical 9:16</b> for TikTok / Reels / Shorts, square, wide. Smooth strokes, the finished picture first and a speed label are on by default.', demo: ['Open it', () => CMD.timelapse()] },

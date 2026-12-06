@@ -426,6 +426,46 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Pixel|พิกเซล|Pixel|Píxel|Pixel|Pixel|ドット|像素|픽셀
+Pixel pen|ปากกาพิกเซล|Stylo pixel|Lápiz de píxel|Caneta de pixel|Pixelstift|ドットペン|像素笔|픽셀 펜
+Pixel eraser|ยางลบพิกเซล|Gomme pixel|Borrador de píxel|Borracha de pixel|Pixelradierer|ドット消しゴム|像素橡皮擦|픽셀 지우개
+Dither pen|ปากกาดิเธอร์|Stylo de tramage|Lápiz de tramado|Caneta de pontilhado|Dither-Stift|ディザペン|抖动笔|디더 펜
+Shade pen (darker / lighter)|ปากกาแรเงา (เข้มขึ้น / อ่อนลง)|Stylo d'ombrage (plus foncé / plus clair)|Lápiz de sombra (más oscuro / más claro)|Caneta de sombra (mais escuro / mais claro)|Schattierstift (dunkler / heller)|陰影ペン（暗く / 明るく）|阴影笔（更暗 / 更亮）|음영 펜 (어둡게 / 밝게)
+Pixel line|เส้นพิกเซล|Ligne pixel|Línea de píxel|Linha de pixel|Pixellinie|ドット直線|像素直线|픽셀 직선
+Pixel rectangle|สี่เหลี่ยมพิกเซล|Rectangle pixel|Rectángulo de píxel|Retângulo de pixel|Pixelrechteck|ドット長方形|像素矩形|픽셀 사각형
+Pixel ellipse|วงรีพิกเซล|Ellipse pixel|Elipse de píxel|Elipse de pixel|Pixelellipse|ドット楕円|像素椭圆|픽셀 타원
+Pixel fill|เติมสีพิกเซล|Remplissage pixel|Relleno de píxel|Preenchimento de pixel|Pixelfüllung|ドット塗りつぶし|像素填充|픽셀 채우기
+Pixel-perfect|พิกเซลเพอร์เฟกต์|Pixel parfait|Píxel perfecto|Pixel perfeito|Pixelgenau|ピクセルパーフェクト|像素完美|픽셀 퍼펙트
+Plain|ธรรมดา|Simple|Simple|Simples|Einfach|通常|普通|일반
+Checker|ตาหมากรุก|Damier|Damero|Xadrez|Schachbrett|市松|棋盘格|체커
+Darker|เข้มขึ้น|Plus foncé|Más oscuro|Mais escuro|Dunkler|暗く|更暗|더 어둡게
+Lighter|อ่อนลง|Plus clair|Más claro|Mais claro|Heller|明るく|更亮|더 밝게
+Outline|เส้นขอบ|Contour|Contorno|Contorno|Umriss|輪郭|轮廓|윤곽
+Filled|เติมเต็ม|Plein|Relleno|Preenchido|Gefüllt|塗りつぶし|填充|채움
+Touching pixels|พิกเซลที่ติดกัน|Pixels qui se touchent|Píxeles contiguos|Pixels vizinhos|Angrenzende Pixel|隣接ピクセル|相邻像素|인접 픽셀
+Same colour everywhere|สีเดียวกันทั้งหมด|Même couleur partout|El mismo color en todas partes|A mesma cor em todo lugar|Gleiche Farbe überall|同じ色すべて|所有相同颜色|같은 색 전체
+New pixel file|ไฟล์พิกเซลใหม่|Nouveau fichier pixel|Nuevo archivo de píxeles|Novo arquivo de pixels|Neue Pixeldatei|新規ドットファイル|新建像素文件|새 픽셀 파일
+Sprite animation|แอนิเมชันสไปรต์|Animation de sprite|Animación de sprite|Animação de sprite|Sprite-Animation|スプライトアニメ|精灵动画|스프라이트 애니메이션
+Game tileset|ชุดไทล์เกม|Jeu de tuiles|Tileset de juego|Tileset de jogo|Spiel-Tileset|ゲーム用タイルセット|游戏图块集|게임 타일셋
+Game tiles|ไทล์เกม|Tuiles de jeu|Tiles de juego|Tiles de jogo|Spielkacheln|ゲームタイル|游戏图块|게임 타일
+Frame size|ขนาดเฟรม|Taille de l'image|Tamaño del fotograma|Tamanho do quadro|Bildgröße|フレームサイズ|帧尺寸|프레임 크기
+Tile size|ขนาดไทล์|Taille des tuiles|Tamaño de tile|Tamanho do tile|Kachelgröße|タイルサイズ|图块尺寸|타일 크기
+Tiles|ไทล์|Tuiles|Tiles|Tiles|Kacheln|タイル|图块|타일
+Keep my colours|ใช้สีของฉัน|Garder mes couleurs|Mantener mis colores|Manter minhas cores|Meine Farben behalten|自分の色のまま|保留我的颜色|내 색상 유지
+Create|สร้าง|Créer|Crear|Criar|Erstellen|作成|创建|만들기
+Tile preview|ดูตัวอย่างไทล์|Aperçu des tuiles|Vista previa de tiles|Prévia de tiles|Kachelvorschau|タイルプレビュー|图块预览|타일 미리보기
+Pixel grid (on / off)|ตารางพิกเซล (เปิด / ปิด)|Grille de pixels (oui / non)|Cuadrícula de píxeles (sí / no)|Grade de pixels (liga / desliga)|Pixelraster (an / aus)|ドットグリッド（オン / オフ）|像素网格（开 / 关）|픽셀 격자 (켜기 / 끄기)
+Pixel-perfect lines (on / off)|เส้นพิกเซลเพอร์เฟกต์ (เปิด / ปิด)|Lignes pixel parfait (oui / non)|Líneas de píxel perfecto (sí / no)|Linhas pixel perfeito (liga / desliga)|Pixelgenaue Linien (an / aus)|ピクセルパーフェクト線（オン / オフ）|像素完美线条（开 / 关）|픽셀 퍼펙트 선 (켜기 / 끄기)
+Pixel mode for this file (on / off)|โหมดพิกเซลสำหรับไฟล์นี้ (เปิด / ปิด)|Mode pixel pour ce fichier (oui / non)|Modo píxel para este archivo (sí / no)|Modo pixel para este arquivo (liga / desliga)|Pixelmodus für diese Datei (an / aus)|このファイルをドットモードに（オン / オフ）|此文件的像素模式（开 / 关）|이 파일 픽셀 모드 (켜기 / 끄기)
+Export bigger PNG (crisp)…|ส่งออก PNG ขนาดใหญ่ (คมชัด)…|Exporter un PNG agrandi (net)…|Exportar PNG más grande (nítido)…|Exportar PNG maior (nítido)…|Größeres PNG exportieren (scharf)…|大きいPNGを書き出し（くっきり）…|导出放大的 PNG（清晰）…|큰 PNG 내보내기 (선명하게)…
+Export sprite sheet + JSON (games)…|ส่งออกสไปรต์ชีต + JSON (เกม)…|Exporter une planche de sprites + JSON (jeux)…|Exportar hoja de sprites + JSON (juegos)…|Exportar folha de sprites + JSON (jogos)…|Spritesheet + JSON exportieren (Spiele)…|スプライトシート＋JSONを書き出し（ゲーム）…|导出精灵表 + JSON（游戏）…|스프라이트 시트 + JSON 내보내기 (게임)…
+New pixel art…|พิกเซลอาร์ตใหม่…|Nouveau pixel art…|Nuevo pixel art…|Novo pixel art…|Neue Pixel-Art…|新規ドット絵…|新建像素画…|새 픽셀 아트…
+New sprite animation…|แอนิเมชันสไปรต์ใหม่…|Nouvelle animation de sprite…|Nueva animación de sprite…|Nova animação de sprite…|Neue Sprite-Animation…|新規スプライトアニメ…|新建精灵动画…|새 스프라이트 애니메이션…
+New game tileset…|ชุดไทล์เกมใหม่…|Nouveau jeu de tuiles…|Nuevo tileset de juego…|Novo tileset de jogo…|Neues Spiel-Tileset…|新規ゲーム用タイルセット…|新建游戏图块集…|새 게임 타일셋…
+New pixel art / sprite / tileset…|พิกเซลอาร์ต / สไปรต์ / ชุดไทล์ใหม่…|Nouveau pixel art / sprite / jeu de tuiles…|Nuevo pixel art / sprite / tileset…|Novo pixel art / sprite / tileset…|Neue Pixel-Art / Sprite / Tileset…|新規ドット絵 / スプライト / タイルセット…|新建像素画 / 精灵 / 图块集…|새 픽셀 아트 / 스프라이트 / 타일셋…
+Export bigger (crisp pixels)|ส่งออกขนาดใหญ่ (พิกเซลคมชัด)|Exporter en plus grand (pixels nets)|Exportar más grande (píxeles nítidos)|Exportar maior (pixels nítidos)|Größer exportieren (scharfe Pixel)|大きく書き出し（くっきりドット）|放大导出（清晰像素）|크게 내보내기 (선명한 픽셀)
+Crisp pixels, sprites, game tiles|พิกเซลคมชัด สไปรต์ ไทล์เกม|Pixels nets, sprites, tuiles de jeu|Píxeles nítidos, sprites, tiles de juego|Pixels nítidos, sprites, tiles de jogo|Scharfe Pixel, Sprites, Spielkacheln|くっきりドット、スプライト、ゲームタイル|清晰像素、精灵、游戏图块|선명한 픽셀, 스프라이트, 게임 타일
+Pixel art, sprites and game tiles|พิกเซลอาร์ต สไปรต์ และไทล์เกม|Pixel art, sprites et tuiles de jeu|Pixel art, sprites y tiles de juego|Pixel art, sprites e tiles de jogo|Pixel-Art, Sprites und Spielkacheln|ドット絵、スプライト、ゲームタイル|像素画、精灵和游戏图块|픽셀 아트, 스프라이트, 게임 타일
 New in 3.x|ใหม่ใน 3.x|Nouveautés 3.x|Novedades 3.x|Novidades 3.x|Neu in 3.x|3.xの新機能|3.x 新功能|3.x 새 기능
 Auto backup to the cloud (on / off)|สำรองข้อมูลขึ้นคลาวด์อัตโนมัติ (เปิด / ปิด)|Sauvegarde auto dans le cloud (oui / non)|Copia automática en la nube (sí / no)|Backup automático na nuvem (liga / desliga)|Automatische Cloud-Sicherung (an / aus)|クラウド自動バックアップ（オン / オフ）|自动云备份（开 / 关）|클라우드 자동 백업 (켜기 / 끄기)
 Back up this drawing now|สำรองภาพนี้ตอนนี้|Sauvegarder ce dessin maintenant|Hacer copia de este dibujo ahora|Fazer backup deste desenho agora|Diese Zeichnung jetzt sichern|この絵を今すぐバックアップ|立即备份此画|지금 이 그림 백업

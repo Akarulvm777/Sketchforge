@@ -94,7 +94,7 @@ const canWebpEncode = () => { try { const c = makeCanvas(2, 2); return c.toDataU
 /* frames of the export range, transparent, at the export scale or the sticker size */
 function stickerFrame(f, k) {
   const full = compositeFrame(f, { skipPaper: true }), c = makeCanvas(Math.max(1, Math.round(state.w * k)), Math.max(1, Math.round(state.h * k)));
-  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(full, 0, 0, c.width, c.height); return c;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (state.pixelArt) g.imageSmoothingEnabled = false; g.drawImage(full, 0, 0, c.width, c.height); return c;
 }
 async function exportSticker(fmt, scale, prog) {
   const fr = typeof anExportFrames === 'function' ? anExportFrames() : Array.from({ length: state.frameCount }, (_, i) => i), n = fr.length;
