@@ -82,7 +82,7 @@ function anSetRange(which, f) {
   const [lo, hi] = playRange();
   toast(state.playIn == null && state.playOut == null ? 'Plays all frames' : `Plays frames ${lo + 1}–${hi + 1}`);
 }
-function anEase(v) { const l = activeLayer(); const k = l && keyAt(l, state.frame); if (k === null || !l) return; if (!xfOf(l.cels.get(k)).tween) { toast('No tween here — press Tween first'); return; } timelineOp(() => { ensureXf(l.cels.get(k)).ease = v; }); }
+function anEase(v) { const l = activeLayer(); const k = l && keyAt(l, state.frame); if (k === null || !l) return; if (!xfOf(l.cels.get(k)).tween) { toast('No tween here — press Tween first'); return; } timelineOp(() => { const x = ensureXf(l.cels.get(k)); x.ease = v; delete x.curve; }); }
 
 /* ---- timeline context menu ---- */
 function anMenu(x, y, items) {
@@ -128,6 +128,7 @@ function anCellMenu(e) {
     tw ? ['  Ease: linear', () => anEase(0)] : null,
     tw ? ['  Ease in (slow start)', () => anEase(-60)] : null,
     tw ? ['  Ease out (slow end)', () => anEase(60)] : null,
+    tw ? ['  〰 Easing curve…', () => easeDialog()] : null,
     ['Remove tween', () => removeTween(), !tw],
     '-'];
   items.push(['Insert a frame (all layers)', () => insertFrame()], ['Delete this frame (all layers)', () => removeFrame()], '-',

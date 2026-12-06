@@ -4,6 +4,18 @@
    points at the real button where there is one (a list of selectors: the first visible wins, '#viewport' as the
    fallback for phones) and most have "Show me". tuttest checks every target on desktop and phone. */
 const NEW_TUTORIALS = [
+  { id: 'n_pixel2', icon: '🗺', title: 'Pixel art: colours, tags and levels', desc: 'Swap colours, name animations, build a game level.', steps: [
+    { el: [menuEl('Pixel')[0], '#viewport'], t: 'Swap colours', x: 'Pixel › <b>🔁 Swap colours</b>: every colour of your sprite (in every frame) with a picker. Change red to blue and you have a second enemy in one click.', demo: ['Try it', () => { if (!state.pixelArt) pixelNew('art', { size: 32, palette: 1 }); pxSwapDialog(); }] },
+    { el: [menuEl('Pixel')[0], '#viewport'], t: 'Animation tags', x: 'Pixel › <b>🏷 Animation tags</b>: name parts of a sprite (walk = frames 1–4, jump = 5–8). They go into the sprite-sheet JSON, plus an Aseprite-style JSON that most game-engine importers read.', demo: ['Open tags', () => { if (!state.pixelArt) pixelNew('sprite', { fw: 32, frames: 8, fps: 8 }); pxTagsDialog(); }] },
+    { el: ['#viewport'], t: 'Build a level', x: 'In a tileset: Pixel › <b>🗺 Make a level from this tileset</b>. Choose a tile in the tile picker, then tap or drag with the <b>Tile stamp</b>; Alt-drag erases. Animated tilesets play in the Tile preview.' }
+  ] },
+  { id: 'n_anim2', icon: '〰', title: 'Easing curves and walk cycles', desc: 'Shape the motion of a tween; a walk guide to draw over.', steps: [
+    { el: [menuEl('Animation')[0], '#viewport'], t: 'Easing curve', x: 'Click a frame inside a tween, then Animation › <b>〰 Easing curve</b> (or right-click the timeline). Drag the two handles: steep = fast, flat = slow, above the box = overshoot. Presets: ease in / out, back, snap.' },
+    { el: [menuEl('Animation')[0], '#viewport'], t: 'Walk cycle guide', x: 'Animation › <b>🚶 Walk cycle guide</b> adds a stick figure on 8, 12 or 16 frames (Contact, Down, Passing, Up) on a guide layer that is never exported. Draw your character over it on the Character layer.', demo: ['Add a walk guide', () => { newDocument(800, 800, 1, 12, false, 'Walk cycle'); walkAdd(8, false); }] }
+  ] },
+  { id: 'n_brush2', icon: '🖌', title: 'Brush pack 2', desc: 'Watercolour, brush pen, markers, charcoal, pastel, crayon, spray.', steps: [
+    { el: ['#toolbox [data-group=pack2]', '#viewport'], t: '12 new brushes', x: 'The <b>Brush pack 2</b> group has three tabs: <b>Watercolour</b> (flat wash, round, wet bloom, splatter), <b>Ink & marker</b> (brush pen, alcohol marker, fine liner, dip pen) and <b>Texture</b> (charcoal, pastel, crayon, spray paint).', demo: ['Choose the brush pen', () => { selectGroup('pack2'); selectTool('brushpen'); }] }
+  ] },
   { id: 'n_pixel', icon: '🟩', title: 'Pixel art, sprites and game tiles', desc: 'Crisp pixel tools, sprite sheets for games, seamless tiles.', steps: [
     { el: [menuEl('Pixel')[0], '#viewport'], t: 'Start a pixel file', x: 'Menu <b>Pixel</b> (or Home › 🟩 Pixel art): choose <b>Pixel art</b> (16–256 px), <b>Sprite animation</b> (frame size × frames, onion skin on) or <b>Game tileset</b> (tiles with a grid that is never exported). Pick a retro palette too.', demo: ['Make a 32 × 32 file', () => pixelNew('art', { size: 32, palette: 1 })] },
     { el: ['#toolbox [data-group=pixel]', '#viewport'], t: 'Pixel tools', x: '<b>Pixel pen</b> paints whole square pixels; <b>Pixel-perfect</b> removes the extra corner pixels so lines stay 1 pixel thin. Also: eraser, <b>Dither</b> (checker patterns), <b>Shade</b> (one step darker / lighter), line, rectangle, ellipse and an exact <b>fill</b>.', demo: ['Choose the Pixel pen', () => { selectGroup('pixel'); selectTool('pxpen'); }] },

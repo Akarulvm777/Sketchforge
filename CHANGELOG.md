@@ -4,6 +4,17 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.17: easing curves, walk cycles, brush pack 2, pixel art levels and a website gallery
+
+- 〰 **Easing curve** for tweens (Animation menu, or right-click the timeline): drag two handles to make a motion start slow, end slow, overshoot or snap, with ready presets and a live preview.
+- 🚶 **Walk cycle guide**: a stick figure walking on 8, 12 or 16 frames (Contact, Down, Passing, Up), on a guide layer that is never exported — draw your character over it.
+- 🖌 **Brush pack 2**: 12 new brushes — flat wash, round watercolour, wet bloom, splatter, brush pen, alcohol marker, fine liner, dip pen, charcoal, soft pastel, wax crayon and spray paint.
+- 🔁 **Swap colours** (Pixel menu): recolour every frame of a sprite in one go — a red enemy becomes a blue one.
+- 🏷 **Animation tags** (walk, jump, idle…) go into the sprite-sheet export, with an extra Aseprite-style JSON file that most game-engine importers read.
+- 🗺 **Build a game level** from your tileset with the new Tile stamp tool and tile picker; animated tilesets play in the Tile preview.
+- 🖼 The website has a **Gallery** of art shared by the community.
+- New tutorials for all of it (Help › 📚 Tutorials › New in 3.x).
+
 ## 3.16: pixel art studio — sprites and game tiles
 
 - New **Pixel** menu, Home card and first-start choices: **Pixel art** (16–256 px), **Sprite animation** (frame size, number of frames, speed; onion skin on) or **Game tileset** (tile size × tiles, with a tile grid that is never exported).

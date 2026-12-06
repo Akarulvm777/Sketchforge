@@ -222,3 +222,17 @@ h2 { color: #f2f7ff; }
 .pav { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(46, 168, 255, .6); box-shadow: 0 0 24px rgba(46, 168, 255, .35); }
 .pinfo { flex: 1; min-width: 220px; } .pinfo h1 { font-size: 2rem; margin-bottom: .2em; } #pEditBtn { align-self: flex-start; }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Gallery (3.17) */
+.ggrid { columns: 4 220px; column-gap: 14px; margin-top: 18px; }
+.gitem { break-inside: avoid; margin: 0 0 14px; position: relative; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: rgba(128,128,128,.12); }
+.gitem img, .gitem video { display: block; width: 100%; height: auto; }
+.gitem figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; display: flex; flex-direction: column; font-size: 13px; opacity: 0; transition: opacity .2s; }
+.gitem:hover figcaption, .gitem:focus-within figcaption { opacity: 1; }
+@media (hover: none) { .gitem figcaption { opacity: 1; } }
+.gbadge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.gview { max-width: min(1100px, 94vw); max-height: 94vh; padding: 0; border: 0; border-radius: 14px; background: #10131c; color: #eee; overflow: auto; }
+.gview::backdrop { background: rgba(0,0,0,.8); }
+.gview .gmedia img, .gview .gmedia video { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto; }
+.gview .ginfo { padding: 12px 18px 18px; }
+.gview .gclose { position: absolute; right: 10px; top: 10px; z-index: 1; background: rgba(0,0,0,.6); color: #fff; border: 0; border-radius: 99px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
+.gsort button.on { outline: 2px solid currentColor; }

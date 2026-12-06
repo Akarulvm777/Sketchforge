@@ -60,3 +60,54 @@ function installBrushPack() {
     GROUPS.splice(at < 0 ? GROUPS.length : at + 1, 0, { id: 'pack', name: 'Brush pack', key: '', icon: 'brush', subs: ids, tabs: BRUSH_PACK.map(([t, tools]) => [t, Object.keys(tools)]) });
   }
 }
+/* ---------- Brush pack 2 (3.17) ----------
+   12 more built-in brushes in their own group "Brush pack 2" (after Brush pack), tabs Watercolour / Ink & marker /
+   Texture. Same mechanism as BRUSH_PACK (engine presets only, textures of p04 / p10zbi). */
+const BRUSH_PACK2 = [
+  ['Watercolour', {
+    wcflat:     ['Flat wash', 'brush', P(70, 0.3, 0.3, 0.7, false, true, 0.25, { tex: 'coldpress', texAmt: 0.55, wet: 0.7 })],
+    wcround:    ['Round watercolour', 'brush', P(28, 0.5, 0.35, 0.8, true, true, 0.2, { tex: 'coldpress', texAmt: 0.6, wet: 0.65, taperIn: 10, taperOut: 20 })],
+    wcbloom:    ['Wet bloom', 'airbrush', P(80, 0.05, 0.18, 0.7, true, false, 0.25, { wet: 0.9, tex: 'granulation', texAmt: 0.5, scatter: 0.3, count: 2, jitter: 0.4 })],
+    wcsplatter: ['Splatter', 'sparkle', P(14, 0.9, 0.9, 0.9, false, false, 0, { shape: 'soft', scatter: 3.5, count: 3, jitter: 0.9, valJit: 0.2 })]
+  }],
+  ['Ink & marker', {
+    brushpen:   ['Brush pen', 'pen', P(10, 1, 1, 1, true, false, 0.4, { pMin: 0.08, taperIn: 16, taperRatio: 0.1, taperOut: 24, taperOutRatio: 0.05 })],
+    marker:     ['Alcohol marker', 'pen', P(18, 0.85, 0.5, 0.55, false, false, 0.2, { nibRatio: 0.55, nibAngle: 35, blendOp: 'multiply' })],
+    fineliner:  ['Fine liner 0.1', 'pen', P(2, 1, 1, 1, false, false, 0.5)],
+    dippen:     ['Dip pen (G nib)', 'pen', P(6, 1, 1, 1, true, false, 0.45, { pMin: 0.03, speed: 0.2, taperIn: 8, taperRatio: 0.05, taperOut: 12, taperOutRatio: 0.05 })]
+  }],
+  ['Texture', {
+    charcoal2:  ['Charcoal stick', 'pencil', P(22, 0.6, 0.7, 1, true, true, 0.1, { tex: 'charcoal', texAmt: 0.85, nibRatio: 0.5, nibAngle: 60 })],
+    pastel:     ['Soft pastel', 'pencil', P(26, 0.55, 0.6, 1, true, true, 0.1, { tex: 'kraft', texAmt: 0.85 })],
+    crayon:     ['Wax crayon', 'pencil', P(14, 0.7, 0.8, 1, true, false, 0.1, { tex: 'rough', texAmt: 0.9 })],
+    spray:      ['Spray paint', 'airbrush', P(60, 0.2, 0.2, 1, true, false, 0.15, { scatter: 0.9, count: 6, jitter: 0.3, tex: 'sand', texAmt: 0.5 })]
+  }]
+];
+Object.assign(PACK_TIPS, {
+  wcflat: 'A wide, even watercolour wash with soft darker edges: skies and backgrounds.',
+  wcround: 'A round watercolour brush on cold-press paper: thin when light, wide when you press.',
+  wcbloom: 'Very wet, soft blooms with granulation: clouds, foliage masses, dreamy backgrounds.',
+  wcsplatter: 'Flicks of paint drops: splashes, stars, texture.',
+  brushpen: 'A flexible brush pen: very thin to bold with pressure, for lettering and expressive ink.',
+  marker: 'A see-through marker: layers get darker where they overlap, like real alcohol markers.',
+  fineliner: 'A very fine, even pen for details and small text.',
+  dippen: 'A sharp dip pen: hairline when light, thick when pressed, with clean tapers.',
+  charcoal2: 'A broad, grainy charcoal stick for bold value sketches.',
+  pastel: 'Chalky soft pastel on rough paper.',
+  crayon: 'A waxy crayon with lots of paper texture showing through.',
+  spray: 'Spray-can paint with a speckled edge: graffiti and grunge.'
+});
+function installBrushPack2() {
+  const ids = [];
+  for (const [, tools] of BRUSH_PACK2) for (const id in tools) {
+    const [name, ic, preset] = tools[id];
+    TOOLDEF[id] = { name, kind: 'brush', icon: ic, preset };
+    settings[id] = { ...preset };
+    ids.push(id);
+  }
+  if (typeof TOOL_TIPS === 'object') Object.assign(TOOL_TIPS, PACK_TIPS);
+  if (!GROUPS.some(g => g.id === 'pack2')) {
+    const at = GROUPS.findIndex(g => g.id === 'pack');
+    GROUPS.splice(at < 0 ? GROUPS.length : at + 1, 0, { id: 'pack2', name: 'Brush pack 2', key: '', icon: 'brush', subs: ids, tabs: BRUSH_PACK2.map(([t, tools]) => [t, Object.keys(tools)]) });
+  }
+}

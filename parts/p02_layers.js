@@ -47,7 +47,7 @@ function copyCel(src, keepTween) {
   if (src._pup) c._pup = { rest: src._pup.rest, pins: src._pup.pins.map(p => p.slice()), cur: src._pup.cur.map(p => p.slice()) }; // puppet pins travel with copies (new keyframes)
   if (src._xf) {
     c._xf = { ...src._xf };
-    if (!keepTween) { c._xf.tween = false; c._xf.ease = 0; }
+    if (!keepTween) { c._xf.tween = false; c._xf.ease = 0; delete c._xf.curve; }
   }
   return c;
 }
@@ -93,7 +93,17 @@ function bindAll(f) { for (const l of state.layers) bindLayer(l, f); }
 
 const pivotOf = l => [l.px == null ? state.w / 2 : l.px, l.py == null ? state.h / 2 : l.py];
 
+/* pure: CSS-style cubic Bézier easing (0,0)–(x1,y1)–(x2,y2)–(1,1): y for time t (x solved by Newton, then bisection) */
+function bezierEase(t, [x1, y1, x2, y2]) {
+  if (t <= 0) return 0; if (t >= 1) return 1;
+  const bz = (a, b, u) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
+  let u = t;
+  for (let i = 0; i < 8; i++) { const x = bz(x1, x2, u) - t, d = 3 * x1 * (1 - u) * (1 - u) + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u; if (Math.abs(x) < 1e-6) break; if (Math.abs(d) < 1e-6) { u = -1; break; } u -= x / d; }
+  if (!(u >= 0 && u <= 1)) { let lo = 0, hi = 1; u = t; for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; if (bz(x1, x2, u) < t) lo = u; else hi = u; } }
+  return bz(y1, y2, u);
+}
 function easeT(t, e) {
+  if (Array.isArray(e)) return bezierEase(t, e); // a drawn easing curve [x1, y1, x2, y2] (Animation › Easing curve, 3.17)
   e = (e || 0) / 100;
   if (e > 0) return 1 - Math.pow(1 - t, 1 + e * 2);
   if (e < 0) return Math.pow(t, 1 + (-e) * 2);
@@ -110,7 +120,7 @@ function frameParams(l, f) {
     const n = nextKey(l, k);
     if (n !== null) {
       const b = xfOf(l.cels.get(n));
-      const t = easeT((f - k) / (n - k), a.ease);
+      const t = easeT((f - k) / (n - k), a.curve || a.ease);
       p.x = lerp(a.x, b.x, t); p.y = lerp(a.y, b.y, t);
       p.rot = lerp(a.rot, b.rot, t);
       p.sx = lerp(a.sx, b.sx, t); p.sy = lerp(a.sy, b.sy, t);

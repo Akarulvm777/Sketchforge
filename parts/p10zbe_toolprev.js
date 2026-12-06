@@ -48,6 +48,7 @@ const TP_DRAW = {
   pxline: g => tpPix(g, pxLine(3, 12, 72, 1)),
   pxrect: g => { const o = []; for (let x = 20; x <= 55; x++) o.push([x, 2], [x, 12]); for (let y = 2; y <= 12; y++) o.push([20, y], [55, y]); tpPix(g, o); },
   pxellipse: g => tpPix(g, pxEllipse(22, 1, 52, 13)),
+  pxtile: g => { const c = ['#6a8a3a', '#8bb04f', '#8c5a3c', '#4d6a99']; for (let i = 0; i < 6; i++) { g.fillStyle = c[i % 4]; g.fillRect(20 + i * 18, 6, 16, 16); } g.strokeStyle = TP_ACC; g.lineWidth = 2; g.strokeRect(56, 5, 18, 18); },
   pxfill: g => { tpPix(g, pxEllipse(22, 1, 52, 13, true), TP_ACC); tpPix(g, pxEllipse(22, 1, 52, 13)); },
   /* comic panels */
   fr_rect: g => { tpStroke(g, 1.8); [[6, 3, 52, 24], [62, 3, 38, 24], [104, 3, 40, 24]].forEach(r => g.strokeRect(...r)); },

@@ -112,6 +112,14 @@ const api = http.createServer((q, r) => {
   check('website: version shown', (await sp.textContent('#dlVer')).includes('99.0.0'));
   check('website: community item listed', (await sp.textContent('#commGrid')).includes('My dark theme'));
   await sp.screenshot({ path: out + '/site_home.png', fullPage: false });
+  // gallery (3.17): shared art only, as a picture wall; tap = big view
+  db.shared.push({ id: 'art1', kind: 'art', name: 'Sunset fox', file_path: 'u1/fox.png', file_name: 'fox.png', author: 'Ann Artist', user_id: 'u1', origin: 'own', created_at: new Date().toISOString(), downloads: 0 });
+  await sp.goto(`http://127.0.0.1:${SITE}/gallery.html`); await sp.waitForTimeout(1500);
+  const gal = await sp.evaluate(() => [...document.querySelectorAll('#gGrid .gitem figcaption b')].map(b => b.textContent));
+  check('website gallery: the art only (not the theme): ' + gal, gal.length === 1 && gal[0] === 'Sunset fox');
+  await sp.click('#gGrid .gitem'); await sp.waitForTimeout(300);
+  check('gallery: tap opens the big view', await sp.evaluate(() => document.querySelector('#gView').open && document.querySelector('#gView .ginfo').textContent.includes('Sunset fox')));
+  await sp.keyboard.press('Escape');
   await sp.goto(`http://127.0.0.1:${SITE}/account.html`); await sp.waitForTimeout(1500);
   check('website account page: signed in, files listed', (await sp.textContent('#meName')) === 'Ann Artist' && (await sp.textContent('#myFiles')).includes('Cloud test'));
   await sp.screenshot({ path: out + '/site_account.png', fullPage: true });
