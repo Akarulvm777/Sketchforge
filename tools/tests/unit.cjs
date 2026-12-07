@@ -205,6 +205,26 @@ const TESTS = {
     const L = pxSheetLayout(10, 32, 16); if (L.cols !== 8 || L.rows !== 2 || L.w !== 256 || L.h !== 32 || L.frames[9].x !== 32 || L.frames[9].y !== 16) return 'sheet ' + JSON.stringify(L).slice(0, 80);
     return pxSheetLayout(4, 16, 16).w === 64 || 'small sheet in one row';
   },
+  'pixel art part 2 (pxColorsUsed, pxRecolor, pxAsepriteJson, pxTileAt)': () => {
+    const d = new Uint8ClampedArray([255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 255, 128, 9, 9, 9, 0]);
+    const u = pxColorsUsed(d); if (u.length !== 2 || u[0].hex !== '#ff0000' || u[0].n !== 2 || u[1].hex !== '#0000ff') return 'colours used ' + JSON.stringify(u);
+    if (pxRecolor(d, { '#ff0000': '#00ff00', '#0000ff': '#0000ff' }) !== 2 || d[1] !== 255 || d[0] !== 0 || d[10] !== 255 || d[11] !== 128) return 'recolour keeps alpha and other colours';
+    const L = pxSheetLayout(4, 16, 16), A = pxAsepriteJson('hero', L, 125, [{ name: 'walk', from: 0, to: 3 }]);
+    if (A.frames.length !== 4 || A.frames[2].frame.x !== 32 || A.frames[0].duration !== 125 || A.meta.size.w !== 64 || A.meta.frameTags[0].name !== 'walk' || A.meta.image !== 'hero.png') return 'aseprite json';
+    const t = pxTileAt(37, 15, 16); return (t.tx === 2 && t.ty === 0 && t.x === 32 && t.y === 0) || 'tile at ' + JSON.stringify(t);
+  },
+  'easing curve (bezierEase) and walk cycle (walkPose)': () => {
+    if (Math.abs(bezierEase(0.5, [0, 0, 1, 1]) - 0.5) > 1e-3 || bezierEase(0, [0.4, 0, 0.6, 1]) !== 0 || bezierEase(1, [0.4, 0, 0.6, 1]) !== 1) return 'linear and ends';
+    if (bezierEase(0.25, [0.42, 0, 1, 1]) >= 0.25) return 'ease in starts slow';
+    if (bezierEase(0.25, [0, 0, 0.58, 1]) <= 0.25) return 'ease out starts fast';
+    let over = 0; for (let t = 0; t <= 1; t += 0.05) over = Math.max(over, bezierEase(t, [0.34, 1.56, 0.64, 1])); if (over <= 1.02) return 'back overshoots';
+    if (easeT(0.3, [0, 0, 1, 1]).toFixed(3) !== '0.300' || easeT(0.3, 0) !== 0.3) return 'easeT takes a curve or a number';
+    const a = walkPose(0, 8), b = walkPose(2, 8), c = walkPose(4, 8);
+    if (!(b.hip[1] > a.hip[1])) return 'body is higher at passing than at contact';
+    if (Math.sign(a.legL.foot[0] - a.hip[0]) === Math.sign(a.legR.foot[0] - a.hip[0])) return 'contact: one foot in front, one behind';
+    if (Math.abs(a.legL.foot[0] + c.legL.foot[0]) > 0.05) return 'half a cycle later the legs swap';
+    return [a, b, c].every(p => p.head[1] > 0.85 && p.legL.foot[1] > -0.05) || 'figure stands on the ground';
+  },
   'colour harmony (harmonyColors)': () => {
     for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
     const comp = hexToHsv(harmonyColors('#ff0000', 'comp')[1]); if (Math.abs(comp.h - 180) > 2) return 'complement of red is cyan: ' + comp.h;

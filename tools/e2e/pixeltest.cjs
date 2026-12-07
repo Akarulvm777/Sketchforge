@@ -9,7 +9,7 @@ const H = require('./harness.cjs');
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log((c ? 'ok   ' : 'FAIL ') + n); };
   const SF = (fn, a) => pg.evaluate(fn, a);
   check('Pixel menu with the 3 new-file kinds', await SF(() => { const m = window.__sketchforge.MENUS.find(m => m[0] === 'Pixel'); return m && ['pixelNew', 'spriteNew', 'tilesNew', 'pixelSheet', 'tilePreview'].every(c => m[1].some(x => Array.isArray(x) && x[1] === c)); }));
-  check('Pixel art tool group with 8 tools', await SF(() => { const g = window.__sketchforge.scope("GROUPS.find(g => g.id === 'pixel')"); return g && g.subs.length === 8; }));
+  check('Pixel art tool group with 9 tools', await SF(() => { const g = window.__sketchforge.scope("GROUPS.find(g => g.id === 'pixel')"); return g && g.subs.length === 9; }));
   await SF(() => window.__sketchforge.scope("hubOpen('home')")); await pg.waitForTimeout(300);
   await pg.click('#startHub [data-new=pixel]'); await pg.waitForTimeout(200);
   check('Home › Pixel art opens the New pixel dialog', await SF(() => !!document.querySelector('#pixelDlg[open]')));

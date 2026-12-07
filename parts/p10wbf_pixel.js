@@ -273,10 +273,12 @@ function tilePreview(on) {
     document.body.appendChild(w); w.querySelector('[data-a=close]').onclick = () => { w.hidden = true; };
   }
   w.hidden = false; tileDraw();
+  clearInterval(PIXEL.ti); PIXEL.ti = setInterval(() => { if (w.hidden || !w.isConnected) { clearInterval(PIXEL.ti); return; } if (state.frameCount > 1) tileDraw(); }, 1000 / Math.max(1, state.fps || 8));
 }
 function tileDraw() {
   const w = $('#tileWin'); if (!w || w.hidden) return;
-  const ts = state.pixelTile || 0, src = compositeFrame(state.frame), tw = ts && ts < state.w ? ts : state.w, th = ts && ts < state.h ? ts : state.h;
+  const anim = state.frameCount > 1 ? Math.floor(performance.now() / (1000 / (state.fps || 8))) % state.frameCount : state.frame; // 3.17: animated tiles play
+  const ts = state.pixelTile || 0, src = compositeFrame(anim), tw = ts && ts < state.w ? ts : state.w, th = ts && ts < state.h ? ts : state.h;
   const cv = w.querySelector('canvas'), k = Math.max(1, Math.floor(240 / (Math.max(tw, th) * 3)));
   cv.width = tw * 3 * k; cv.height = th * 3 * k; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) g.drawImage(src, 0, 0, tw, th, i * tw * k, j * th * k, tw * k, th * k);
@@ -292,9 +294,11 @@ async function pixelSpriteSheet(scale = 1) {
   const c = makeCanvas(L.w, L.h), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   for (let i = 0; i < n; i++) g.drawImage(compositeFrame(i, { skipPaper: true }), L.frames[i].x, L.frames[i].y, fw, fh);
   const base = (state.name || 'sprite').replace(/[^\w\- ]+/g, '_'), dur = Math.round(1000 / state.fps);
-  const json = { image: base + '.png', frameWidth: fw, frameHeight: fh, frameCount: n, fps: state.fps, columns: L.cols, rows: L.rows, frames: L.frames.map((f, i) => ({ index: i, ...f, duration: dur })) };
-  const png = new Uint8Array(await (await canvasToBlob(c)).arrayBuffer()), enc = new TextEncoder();
-  download(makeZip([{ name: base + '.png', data: png }, { name: base + '.json', data: enc.encode(JSON.stringify(json, null, 1)) }]), base + '_spritesheet.zip');
+  const tags = state.pixelTags || [], json = { image: base + '.png', frameWidth: fw, frameHeight: fh, frameCount: n, fps: state.fps, columns: L.cols, rows: L.rows, frames: L.frames.map((f, i) => ({ index: i, ...f, duration: dur })),
+    animations: Object.fromEntries(tags.map(t => [t.name, { from: t.from, to: t.to, frames: Array.from({ length: t.to - t.from + 1 }, (_, i) => t.from + i) }])) };
+  const png = new Uint8Array(await (await canvasToBlob(c)).arrayBuffer()), enc = new TextEncoder(), files = [{ name: base + '.png', data: png }, { name: base + '.json', data: enc.encode(JSON.stringify(json, null, 1)) }];
+  if (typeof pxAsepriteJson === 'function') files.push({ name: base + '_aseprite.json', data: enc.encode(JSON.stringify(pxAsepriteJson(base, L, dur, tags), null, 1)) }); // 3.17: for engine importers
+  download(makeZip(files), base + '_spritesheet.zip');
   return json;
 }
 function pixelScaleAsk(then) {

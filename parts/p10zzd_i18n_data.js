@@ -426,6 +426,45 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Easing curve…|เส้นโค้งความเร็ว…|Courbe d'accélération…|Curva de aceleración…|Curva de aceleração…|Beschleunigungskurve…|イージングカーブ…|缓动曲线…|이징 곡선…
+Easing curve|เส้นโค้งความเร็ว|Courbe d'accélération|Curva de aceleración|Curva de aceleração|Beschleunigungskurve|イージングカーブ|缓动曲线|이징 곡선
+Use this curve|ใช้เส้นโค้งนี้|Utiliser cette courbe|Usar esta curva|Usar esta curva|Diese Kurve verwenden|このカーブを使う|使用此曲线|이 곡선 사용
+Linear|เชิงเส้น|Linéaire|Lineal|Linear|Linear|リニア|线性|선형
+Ease in (slow start)|เริ่มช้า|Départ lent|Inicio lento|Início lento|Langsamer Start|ゆっくり始まる|慢入|천천히 시작
+Ease out (slow end)|จบช้า|Fin lente|Final lento|Final lento|Langsames Ende|ゆっくり終わる|慢出|천천히 끝남
+Ease in-out|เริ่มและจบช้า|Départ et fin lents|Inicio y final lentos|Início e final lentos|Langsam rein und raus|ゆっくり始まりゆっくり終わる|慢入慢出|천천히 시작하고 끝남
+Back (overshoot)|เลยแล้วกลับ|Rebond (dépassement)|Rebote (sobrepasar)|Recuo (ultrapassar)|Zurück (Überschwingen)|行き過ぎて戻る|回弹（超出）|오버슈트
+Snap|ฉับไว|Claquement|Golpe|Estalo|Schnappen|スナップ|急速|스냅
+Walk cycle guide…|ไกด์วงจรการเดิน…|Guide de cycle de marche…|Guía de ciclo de caminata…|Guia de ciclo de caminhada…|Laufzyklus-Hilfe…|歩きサイクルガイド…|行走循环参考…|걷기 사이클 가이드…
+Walk cycle guide|ไกด์วงจรการเดิน|Guide de cycle de marche|Guía de ciclo de caminata|Guia de ciclo de caminhada|Laufzyklus-Hilfe|歩きサイクルガイド|行走循环参考|걷기 사이클 가이드
+Add the guide|เพิ่มไกด์|Ajouter le guide|Añadir la guía|Adicionar o guia|Hilfe hinzufügen|ガイドを追加|添加参考|가이드 추가
+Contact|สัมผัส|Contact|Contacto|Contato|Kontakt|接地|接触|접지
+Passing|ผ่าน|Passage|Paso|Passagem|Durchgang|パッシング|经过|통과
+Swap colours…|สลับสี…|Échanger les couleurs…|Cambiar colores…|Trocar cores…|Farben tauschen…|色を入れ替え…|替换颜色…|색 바꾸기…
+Swap|สลับ|Échanger|Cambiar|Trocar|Tauschen|入れ替え|替换|바꾸기
+This layer|เลเยอร์นี้|Ce calque|Esta capa|Esta camada|Diese Ebene|このレイヤー|此图层|이 레이어
+Whole file|ทั้งไฟล์|Tout le fichier|Todo el archivo|Arquivo inteiro|Ganze Datei|ファイル全体|整个文件|파일 전체
+Animation tags…|แท็กแอนิเมชัน…|Étiquettes d'animation…|Etiquetas de animación…|Tags de animação…|Animations-Tags…|アニメーションタグ…|动画标签…|애니메이션 태그…
+Animation tags|แท็กแอนิเมชัน|Étiquettes d'animation|Etiquetas de animación|Tags de animação|Animations-Tags|アニメーションタグ|动画标签|애니메이션 태그
+Make a level from this tileset…|สร้างด่านจากชุดไทล์นี้…|Créer un niveau avec ces tuiles…|Crear un nivel con este tileset…|Criar uma fase com este tileset…|Level aus diesem Tileset bauen…|このタイルセットでステージを作る…|用此图块集制作关卡…|이 타일셋으로 레벨 만들기…
+Tile picker|ตัวเลือกไทล์|Choix de tuile|Selector de tiles|Seletor de tiles|Kachelauswahl|タイル選択|图块选择器|타일 선택기
+Tile stamp (levels)|ตราประทับไทล์ (ด่าน)|Tampon de tuiles (niveaux)|Sello de tiles (niveles)|Carimbo de tiles (fases)|Kachelstempel (Level)|タイルスタンプ（ステージ）|图块印章（关卡）|타일 스탬프 (레벨)
+Brush pack 2|ชุดแปรง 2|Pack de pinceaux 2|Paquete de pinceles 2|Pacote de pincéis 2|Pinselpaket 2|ブラシパック2|笔刷包 2|브러시 팩 2
+Watercolour|สีน้ำ|Aquarelle|Acuarela|Aquarela|Aquarell|水彩|水彩|수채화
+Ink & marker|หมึกและมาร์กเกอร์|Encre et marqueur|Tinta y rotulador|Tinta e marcador|Tinte & Marker|インクとマーカー|墨水与马克笔|잉크와 마커
+Flat wash|ระบายเรียบ|Lavis plat|Aguada plana|Aguada plana|Flache Lasur|平塗りウォッシュ|平涂渲染|평붓 워시
+Round watercolour|พู่กันกลมสีน้ำ|Aquarelle ronde|Acuarela redonda|Aquarela redonda|Runder Aquarellpinsel|丸筆水彩|圆头水彩|둥근 수채 붓
+Wet bloom|ซึมเปียก|Éclosion humide|Floración húmeda|Florescência úmida|Nasse Blüte|にじみ|湿润晕染|번짐
+Splatter|กระเซ็น|Éclaboussures|Salpicadura|Respingo|Spritzer|飛び散り|泼溅|튀김
+Brush pen|ปากกาพู่กัน|Feutre pinceau|Rotulador de pincel|Caneta pincel|Pinselstift|筆ペン|软头笔|붓펜
+Alcohol marker|มาร์กเกอร์แอลกอฮอล์|Marqueur à alcool|Rotulador de alcohol|Marcador à base de álcool|Alkoholmarker|アルコールマーカー|酒精马克笔|알코올 마커
+Fine liner 0.1|ปากกาเส้นเล็ก 0.1|Feutre fin 0.1|Rotulador fino 0.1|Caneta fineliner 0.1|Fineliner 0.1|ミリペン 0.1|针管笔 0.1|파인라이너 0.1
+Dip pen (G nib)|ปากกาจุ่ม (หัว G)|Plume (bec G)|Plumilla (punta G)|Pena de molhar (bico G)|Tauchfeder (G-Feder)|つけペン（Gペン）|蘸水笔（G 笔尖）|딥펜 (G펜촉)
+Charcoal stick|แท่งถ่าน|Fusain|Carboncillo|Carvão em bastão|Kohlestift|木炭|炭条|목탄
+Soft pastel|พาสเทลนุ่ม|Pastel tendre|Pastel blando|Pastel seco|Softpastell|ソフトパステル|软粉彩|소프트 파스텔
+Wax crayon|สีเทียน|Crayon gras|Crayón de cera|Giz de cera|Wachsmalstift|クレヨン|蜡笔|크레용
+Spray paint|สีสเปรย์|Peinture en bombe|Pintura en aerosol|Tinta spray|Sprühfarbe|スプレー塗料|喷漆|스프레이 페인트
+Gallery|แกลเลอรี|Galerie|Galería|Galeria|Galerie|ギャラリー|画廊|갤러리
 Pixel|พิกเซล|Pixel|Píxel|Pixel|Pixel|ドット|像素|픽셀
 Pixel pen|ปากกาพิกเซล|Stylo pixel|Lápiz de píxel|Caneta de pixel|Pixelstift|ドットペン|像素笔|픽셀 펜
 Pixel eraser|ยางลบพิกเซล|Gomme pixel|Borrador de píxel|Borracha de pixel|Pixelradierer|ドット消しゴム|像素橡皮擦|픽셀 지우개

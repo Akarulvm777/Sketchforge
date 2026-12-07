@@ -194,7 +194,7 @@ function setEase(v) {
   const l = activeLayer(); if (!l) return;
   const k = keyAt(l, state.frame);
   if (k === null) return;
-  ensureXf(l.cels.get(k)).ease = clamp(v, -100, 100);
+  const x = ensureXf(l.cels.get(k)); x.ease = clamp(v, -100, 100); delete x.curve;
   refreshStage(); renderTimeline();
 }
 

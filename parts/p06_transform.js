@@ -41,7 +41,7 @@ function ensureKeyHere(layer) {
   const fp = frameParams(layer, f);
   const c = copyCel(prev, false);
   c._xf = { ...IDENT, x: fp.p.x, y: fp.p.y, rot: fp.p.rot, sx: fp.p.sx, sy: fp.p.sy, alpha: fp.p.alpha };
-  if (xfOf(prev).tween) { c._xf.tween = true; c._xf.ease = xfOf(prev).ease; }
+  if (xfOf(prev).tween) { c._xf.tween = true; c._xf.ease = xfOf(prev).ease; if (xfOf(prev).curve) c._xf.curve = xfOf(prev).curve.slice(); }
   layer.cels.set(f, c);
   bindAll(f);
   return c;
