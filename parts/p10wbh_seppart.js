@@ -1,8 +1,8 @@
 /* ---------- Separate part (3.18) ----------
    Tool "Separate part" (Auto select group) : click a piece of the drawing on the active layer → every pixel
-   connected to it (gaps up to SEP.gap px are jumped) is CUT from the layer and put on a new layer just above,
-   at the same place (same keyframe transform, parent, pivot, opacity, blend, folder). Clicking inside an active
-   selection separates the selection instead. Layer › "Move selection to new layer" does the same for any
+   connected to it (gaps up to SEP.gap px are jumped) is SELECTED like a selection tool (Shift = add, Alt = remove);
+   the selection bar under it (p10sb) has ✂ New layer = sepSelection: the selected pixels are CUT from the layer and put
+   on a new layer just above, at the same place (same keyframe transform, parent, pivot, opacity, blend, folder). Layer › "Move selection to new layer" does the same for any
    selection. One undo step (timelineOp; the source cel is replaced by an erased copy, never edited in place). */
 const SEP = { gap: 2 };
 
@@ -82,8 +82,6 @@ function sepSelection() {
 }
 function sepClick(o) {
   const l = activeLayer(); if (!sepLayerOk(l)) return;
-  // inside a selection = separate the selection
-  if (sel.active) { const p = sel.mask.getContext('2d').getImageData(Math.max(0, Math.min(state.w - 1, o.x0 | 0)), Math.max(0, Math.min(state.h - 1, o.y0 | 0)), 1, 1).data; if (p[3]) { sepSelection(); return; } }
   const kc = sepCel(l); if (!kc || !kc.c) { toast('Nothing drawn on this frame'); return; }
   const fwd = layerMat(l, state.frame), inv = fwd && invMat(fwd), q = inv ? applyMat(inv, o.x0, o.y0) : [o.x0, o.y0];
   const w = state.w, h = state.h, d = kc.c.getContext('2d').getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
@@ -93,15 +91,16 @@ function sepClick(o) {
   const m = makeCanvas(w, h), mg = m.getContext('2d'), im = mg.createImageData(w, h);
   for (let i = 0; i < r.mask.length; i++) if (r.mask[i]) im.data[i * 4 + 3] = 255;
   mg.putImageData(im, 0, 0);
-  const nl = sepApply(m, 'Part ' + (++sepCount));
-  if (nl) toast('✂ Separated onto its own layer: "' + nl.name + '"');
+  // select the part (like a selection tool): Shift = add another piece, Alt = remove; the bar under it has ✂ New layer
+  combineSel(g => { if (fwd) g.setTransform(...fwd); g.drawImage(m, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); }, o.shift ? 'add' : o.alt ? 'subtract' : 'replace');
+  if (!SEP.told) { SEP.told = true; toast('Selected. Press ✂ New layer under it to move it to its own layer (Shift+click = add more pieces).', 4500); }
 }
 function installSepPart() {
   SEP.gap = +prefs.get('seppart.gap', 2) || 0;
   TOOLDEF.seppart = { name: 'Separate part', kind: 'dragdraw', icon: 'selwand', ddDown: () => {}, ddEnd: sepClick,
     props: body => {
       grp(body, 'Separate part');
-      hint(body, 'Click a piece of your drawing: it is cut from this layer and put on a new layer, at the same place. Click inside a selection to move the selection instead.');
+      hint(body, 'Click a piece of your drawing to select it (Shift+click = add more pieces, Alt+click = remove). Then press ✂ New layer under the selection: it moves to its own layer, at the same place.');
       slider(body, 'Jump gaps', 0, 10, 1, SEP.gap, v => v ? v + 'px' : 'off', v => { SEP.gap = v; prefs.set('seppart.gap', v); });
       btns(body, [['✂ Move selection to new layer', sepSelection]]);
     } };
@@ -111,6 +110,6 @@ function installSepPart() {
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'x' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') && !e.target.isContentEditable) { e.preventDefault(); e.stopImmediatePropagation(); sepSelection(); }
   }, true);
-  CMD.sepPartTool = () => { selectGroup('wand'); selectTool('seppart'); toast('Click a part of your drawing to put it on its own layer'); };
+  CMD.sepPartTool = () => { selectGroup('wand'); selectTool('seppart'); toast('Click a part of your drawing to select it'); };
   const L = MENUS.find(m => m[0] === 'Layer'); if (L) L[1].push('-', ['✂ Separate a part (click it)', 'sepPartTool'], ['✂ Move selection to new layer', 'sepSelection', 'Ctrl+Shift+X']);
 }
