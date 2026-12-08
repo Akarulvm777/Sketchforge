@@ -25,7 +25,7 @@ const H = require('./harness.cjs');
     const e0 = errors.length; let ok = true, note = '';
     const fail = m => { ok = false; note += m + '; '; };
     try {
-      const needPaint = t.erase || t.smudge || ['liquify', 'pick', 'move', 'puppet'].includes(t.id) || t.g === 'wand';
+      const needPaint = t.erase || t.smudge || ['liquify', 'pick', 'move', 'puppet', 'eraselasso'].includes(t.id) || t.g === 'wand';
       await fresh(needPaint || t.id === 'gerase');
       await E(id => window.__sketchforge.selectTool(id), t.id);
       const s0 = await stats();
@@ -36,6 +36,10 @@ const H = require('./harness.cjs');
       } else if (t.kind === 'brush' && (t.erase || t.smudge)) {
         await stroke([[200, 300], [380, 300], [420, 300], [600, 300]]); const s1 = await stats();
         if (t.erase ? s1.n >= s0.n - 50 : s1.h === s0.h) fail(t.erase ? `erased too little (${s0.n}->${s1.n})` : 'no change');
+        await undo(); if ((await stats()).h !== s0.h) fail('undo did not restore');
+      } else if (t.id === 'eraselasso') { // erases inside the loop
+        await stroke([[200, 200], [500, 200], [500, 420], [200, 420]]); const s1 = await stats();
+        if (s1.n >= s0.n - 50) fail(`erased too little (${s0.n}->${s1.n})`);
         await undo(); if ((await stats()).h !== s0.h) fail('undo did not restore');
       } else if (t.kind === 'shape' || t.kind === 'lassofill') {
         await stroke(t.kind === 'shape' ? [[200, 200], [500, 420]] : [[200, 200], [500, 200], [500, 420], [200, 420]]); const s1 = await stats();
