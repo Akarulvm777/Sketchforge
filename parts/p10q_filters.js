@@ -54,11 +54,14 @@ function radialBlur(src, p) {
   return out;
 }
 /* ---- Liquify (live brush on the cel) ---- */
-const liq = { size: 140, strength: 60, mode: 'push' };
-function liqWarp(cel, x, y, dx, dy) {
+const liq = { size: 140, strength: 60, mode: 'push', pressure: true, orig: null };
+/* 3.19: modes twirlL (anticlockwise) and restore (paints back the drawing as it was before liquify on this cel, liq.orig);
+   pen pressure scales the strength (pr) */
+function liqWarp(cel, x, y, dx, dy, pr = 1) {
   const R = liq.size / 2, x0 = Math.max(0, Math.floor(x - R)), y0 = Math.max(0, Math.floor(y - R)), x1 = Math.min(cel.width, Math.ceil(x + R)), y1 = Math.min(cel.height, Math.ceil(y + R));
   const w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return;
-  const g = cel.getContext('2d'), src = g.getImageData(x0, y0, w, h), out = g.createImageData(w, h), S = src.data, O = out.data, k = liq.strength / 100;
+  const g = cel.getContext('2d'), src = g.getImageData(x0, y0, w, h), out = g.createImageData(w, h), S = src.data, O = out.data, k = liq.strength / 100 * (liq.pressure ? Math.max(0.15, pr) : 1);
+  const R0 = liq.mode === 'restore' && liq.orig && liq.orig.cel === cel ? liq.orig.c.getContext('2d').getImageData(x0, y0, w, h).data : null;
   const smp = (fx, fy, o) => {
     fx = Math.max(0, Math.min(w - 1.001, fx)); fy = Math.max(0, Math.min(h - 1.001, fy));
     const ix = fx | 0, iy = fy | 0, ux = fx - ix, uy = fy - iy;
@@ -73,11 +76,12 @@ function liqWarp(cel, x, y, dx, dy) {
     const ddx = i - cx, ddy = j - cy, d = Math.hypot(ddx, ddy) / R, o = (j * w + i) * 4;
     if (d >= 1) { O[o] = S[o]; O[o + 1] = S[o + 1]; O[o + 2] = S[o + 2]; O[o + 3] = S[o + 3]; continue; }
     const wt = (1 - d * d) * (1 - d * d) * k;
+    if (liq.mode === 'restore') { if (!R0) { O[o] = S[o]; O[o + 1] = S[o + 1]; O[o + 2] = S[o + 2]; O[o + 3] = S[o + 3]; } else { const t = Math.min(1, wt * 0.6); for (let c = 0; c < 4; c++) O[o + c] = S[o + c] + (R0[o + c] - S[o + c]) * t; } continue; }
     let sx = i, sy = j;
     if (liq.mode === 'push') { sx = i - dx * wt * 1.4; sy = j - dy * wt * 1.4; }
     else if (liq.mode === 'pinch') { sx = i + ddx * wt * 0.35; sy = j + ddy * wt * 0.35; }
     else if (liq.mode === 'bloat') { sx = i - ddx * wt * 0.35; sy = j - ddy * wt * 0.35; }
-    else { const a = wt * 0.18, c = Math.cos(a), s = Math.sin(a); sx = cx + ddx * c - ddy * s; sy = cy + ddx * s + ddy * c; }
+    else { const a = wt * 0.18 * (liq.mode === 'twirlL' ? -1 : 1), c = Math.cos(a), s = Math.sin(a); sx = cx + ddx * c - ddy * s; sy = cy + ddx * s + ddy * c; }
     smp(sx, sy, o);
   }
   g.putImageData(out, x0, y0);
@@ -88,6 +92,7 @@ function installFilters() {
     ddDown(o) {
       const layer = canPaint(); if (!layer) { dd = null; active = null; return; }
       const t = acquireCel(layer), snap = makeCanvas(state.w, state.h); snap.getContext('2d').drawImage(t.cel, 0, 0);
+      if (!liq.orig || liq.orig.cel !== t.cel) liq.orig = { cel: t.cel, c: snap }; // what Restore paints back
       o.t = t; o.snap = snap; o.box = newBox();
     },
     ddMove(o) {
@@ -95,7 +100,7 @@ function installFilters() {
       const dx = o.x1 - o.px, dy = o.y1 - o.py, dist = Math.hypot(dx, dy), step = Math.max(2, liq.size / 8), n = Math.max(1, Math.ceil(dist / step));
       for (let i = 1; i <= n; i++) {
         const x = o.px + dx * i / n, y = o.py + dy * i / n;
-        liqWarp(o.t.cel, x, y, dx / n, dy / n);
+        liqWarp(o.t.cel, x, y, dx / n, dy / n, o.pr);
         const r = liq.size / 2 + 2; o.box.x0 = Math.min(o.box.x0, x - r); o.box.y0 = Math.min(o.box.y0, y - r); o.box.x1 = Math.max(o.box.x1, x + r); o.box.y1 = Math.max(o.box.y1, y + r);
       }
       o.t.cel._ink = true; refreshStage();
@@ -128,8 +133,10 @@ function installFilters() {
 function liqProps(body) {
   const l = document.createElement('label'); l.className = 'select'; l.innerHTML = '<span>Mode</span>';
   const s = document.createElement('select');
-  [['push', 'Push'], ['pinch', 'Pinch'], ['bloat', 'Bloat'], ['twirl', 'Twirl']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if (liq.mode === v) o.selected = true; s.appendChild(o); });
+  [['push', 'Push'], ['pinch', 'Pinch'], ['bloat', 'Bloat'], ['twirl', 'Twirl right'], ['twirlL', 'Twirl left'], ['restore', 'Restore (paint back)']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; if (liq.mode === v) o.selected = true; s.appendChild(o); });
   s.onchange = () => liq.mode = s.value; l.appendChild(s); body.appendChild(l);
   slider(body, 'Size', 20, 500, 5, liq.size, v => v + 'px', v => liq.size = v);
   slider(body, 'Strength', 5, 100, 1, liq.strength, v => v + '%', v => liq.strength = v);
+  const c = document.createElement('label'); c.className = 'check'; c.innerHTML = `<input type="checkbox" ${liq.pressure ? 'checked' : ''}> Pen pressure = strength`; c.querySelector('input').onchange = e => liq.pressure = e.target.checked; body.appendChild(c);
+  hint(body, 'Restore paints the drawing back the way it was before you started liquifying it.');
 }

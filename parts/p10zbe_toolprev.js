@@ -95,7 +95,7 @@ const TP_DRAW = {
   radial: g => { const gr = g.createRadialGradient(75, 15, 0, 75, 15, 75); gr.addColorStop(0, state.color); gr.addColorStop(1, state.color2 || '#fff'); g.fillStyle = gr; g.fillRect(0, 2, TP_W, 26); }
 };
 /* tools that look like another one */
-Object.assign(TP_DRAW, { fillone: TP_DRAW.fill, fillref: TP_DRAW.fill, filllasso: TP_DRAW.fillenclose, selpen: TP_DRAW.sellasso, selerase: TP_DRAW.sellasso,
+Object.assign(TP_DRAW, { fillone: TP_DRAW.fill, fillref: TP_DRAW.fill, filllasso: TP_DRAW.fillenclose, eraselasso: TP_DRAW.fillenclose, fillpart: TP_DRAW.fill, selpen: TP_DRAW.sellasso, selerase: TP_DRAW.sellasso,
   selshrink: TP_DRAW.selrect, selwandone: TP_DRAW.selwand, seppart: TP_DRAW.selwand, selwandref: TP_DRAW.selwand, bonepose: TP_DRAW.bone, bonechain: TP_DRAW.bone });
 
 function toolPreview(id) {

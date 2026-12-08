@@ -236,3 +236,20 @@ h2 { color: #f2f7ff; }
 .gview .ginfo { padding: 12px 18px 18px; }
 .gview .gclose { position: absolute; right: 10px; top: 10px; z-index: 1; background: rgba(0,0,0,.6); color: #fff; border: 0; border-radius: 99px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
 .gsort button.on { outline: 2px solid currentColor; }
+
+/* 3.19: weekly challenge, help pages, tour */
+.gchal { margin: 10px 0 18px; border-color: rgba(76, 195, 255, .4); }
+.gchal h2 { margin: 4px 0 6px; }
+label.chk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.helptoc { columns: 3 220px; margin: 18px 0 30px; padding: 0; list-style: none; }
+.helptoc li { margin: 0 0 6px; break-inside: avoid; }
+.helptut { margin: 0 0 26px; padding: 18px 20px; }
+.helptut h3 { margin: 0 0 4px; }
+.helptut ol { margin: 10px 0 0; padding-left: 22px; }
+.helptut li { margin: 0 0 8px; }
+.helpsearch { width: 100%; max-width: 520px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; }
+.tourgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; margin-top: 20px; }
+.tourgrid figure { margin: 0; padding: 0; overflow: hidden; }
+.tourgrid video, .tourgrid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.tourgrid figcaption { padding: 12px 16px 16px; }
+.tourgrid figcaption b { display: block; margin-bottom: 3px; }

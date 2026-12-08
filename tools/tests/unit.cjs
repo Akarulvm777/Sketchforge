@@ -243,6 +243,28 @@ const TESTS = {
     const u = selBarSpot(100, 200, 50, 150, 800, 600, 300, 40); if (u.y !== 160 || u.x !== 0 + 8 + 0 && u.x !== 8) return 'bar under the box, kept inside ' + JSON.stringify(u);
     const t = selBarSpot(300, 400, 300, 590, 800, 600, 200, 40); return t.y === 250 || 'no room below: above the box ' + JSON.stringify(t);
   },
+  'website help page is up to date (node tools/build_help.cjs)': async () => {
+    if (typeof buildToolTutorials === 'function') buildToolTutorials();
+    const r = await fetch('/site/help/index.html'); if (!r.ok) return 'site/help/index.html missing';
+    const h = await r.text(), miss = TUTORIALS.filter(t => !h.includes('id="t-' + t.id + '"')).map(t => t.id);
+    const tips = HELP_TIPS.filter(t => !h.includes(t.t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'))).map(t => t.t);
+    return !miss.length && !tips.length || { run: 'node tools/build_help.cjs', tutorials: miss, questions: tips.slice(0, 5) };
+  },
+  'weekly challenge (SFSB.challenge)': () => {
+    const S = window.SFSB; if (!S || !S.challenge) return 'cloud-lib has no challenge()';
+    const a = S.challenge(new Date('2026-12-07T10:00:00Z')), b = S.challenge(new Date('2026-12-13T22:00:00Z')), c = S.challenge(new Date('2026-12-14T01:00:00Z'));
+    if (a.key !== '2026-W50' || b.key !== a.key || c.key !== '2026-W51') return 'ISO weeks: ' + [a.key, b.key, c.key];
+    if (a.from !== '2026-12-07' || a.to !== '2026-12-13' || a.tag !== '#challenge-2026-W50' || !a.theme) return 'week range / tag ' + JSON.stringify(a);
+    return S.challenge(new Date('2021-01-01T12:00:00Z')).key === '2020-W53' || 'year edge';
+  },
+  'one-click starter from the website (startParam)': () => JSON.stringify([startParam('?start=anim'), startParam('?start=bounce'), startParam('?start=nope'), startParam('')]) === '[{"kind":"anim"},{"tpl":"bounce"},null,null]',
+  'recolour part (recolorPixels)': () => {
+    const d = new Uint8ClampedArray([100, 100, 100, 255, 200, 200, 200, 255, 50, 50, 50, 0, 10, 20, 30, 255]), m = new Uint8Array([1, 1, 1, 0]);
+    const flat = new Uint8ClampedArray(d); if (recolorPixels(flat, m, [255, 0, 0], false) !== 2) return 'counts visible masked pixels';
+    if (flat[0] !== 255 || flat[1] !== 0 || flat[8] !== 50 || flat[12] !== 10 || flat[3] !== 255) return 'flat: masked pixels red, transparent and outside untouched';
+    const sh = new Uint8ClampedArray(d); recolorPixels(sh, m, [100, 100, 100], true);
+    return sh[0] === 50 && sh[4] === 150 || 'shading kept: darker stays darker ' + [sh[0], sh[4]];
+  },
   'colour harmony (harmonyColors)': () => {
     for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
     const comp = hexToHsv(harmonyColors('#ff0000', 'comp')[1]); if (Math.abs(comp.h - 180) > 2) return 'complement of red is cyan: ' + comp.h;

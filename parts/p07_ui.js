@@ -307,8 +307,9 @@ function refreshProps() {
     checkbox(body, 'Refer to all layers', state.fillAll, v => state.fillAll = v);
     hint(body, 'Click inside a region to fill it with the main colour. Press G again for gradients.');
   } else if (k === 'lassofill') {
-    checkbox(body, 'Refer to all layers', state.fillAll, v => state.fillAll = v);
-    hint(body, id === 'fillenclose' ? 'Draw a loop around the area. Fills everything inside except the line art.' : 'Draw a loop; the whole area inside is filled with the main colour.');
+    if (id === 'eraselasso') hint(body, 'Draw a loop: everything inside it is erased from the active layer.');
+    else checkbox(body, 'Refer to all layers', state.fillAll, v => state.fillAll = v);
+    if (id !== 'eraselasso') hint(body, id === 'fillenclose' ? 'Draw a loop around the area. Fills everything inside except the line art.' : 'Draw a loop; the whole area inside is filled with the main colour.');
   } else if (k === 'gradient') {
     seg(body, [['sub', 'Main → Sub'], ['transparent', 'Main → Clear']], state.gradEnd, v => state.gradEnd = v);
     hint(body, 'Drag from start to end. Limited to the selection if one exists.');

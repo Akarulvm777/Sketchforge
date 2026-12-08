@@ -4,5 +4,7 @@
   <url><loc>https://akarulvm777.github.io/Sketchforge/community.html</loc><priority>0.6</priority></url>
   <url><loc>https://akarulvm777.github.io/Sketchforge/gallery.html</loc><priority>0.7</priority></url>
   <url><loc>https://akarulvm777.github.io/Sketchforge/shared.html</loc><priority>0.6</priority></url>
+  <url><loc>https://akarulvm777.github.io/Sketchforge/tour.html</loc><priority>0.8</priority></url>
+  <url><loc>https://akarulvm777.github.io/Sketchforge/help/</loc><priority>0.8</priority></url>
   <url><loc>https://akarulvm777.github.io/Sketchforge/app/</loc><priority>0.8</priority></url>
 </urlset>

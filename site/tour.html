@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature tour — Inkvessa Draw</title>
+<meta name="description" content="See Inkvessa Draw in action: short clips of the free drawing and animation app — separate parts, recolour, symmetry, liquify, rigging and more.">
+<meta name="theme-color" content="#05070d">
+<link rel="canonical" href="https://akarulvm777.github.io/Sketchforge/tour.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme-sub.css">
+</head>
+<body data-page="tour">
+<header class="nav">
+  <a class="brand" href="./"><img class="logo" src="icon-192.png" alt="">Inkvessa Draw</a>
+  <nav><a href="./#features">Features</a><a href="tour.html" class="here">Tour</a><a href="help/">Help</a><a href="./#download">Download</a><a href="gallery.html">Gallery</a></nav>
+  <a class="btn ghost" id="navAccount" href="account.html">Sign in</a>
+  <a class="btn primary sf-studio-btn" href="studio.html">Open the studio →</a>
+</header>
+<main class="page comm">
+  <h1>Feature tour</h1>
+  <p class="muted">Short clips recorded in the real app. Everything here is free, in the browser and in the apps.</p>
+  <div class="tourgrid">
+    <figure class="card"><video src="assets/tour/separate.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>✂ Separate a part</b><span class="muted small">Click a piece of your drawing, press New layer: it moves to its own layer, ready to animate.</span></figcaption></figure>
+    <figure class="card"><video src="assets/tour/recolour.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>🎨 Recolour a part</b><span class="muted small">Click a shape: it takes the new colour, shading kept.</span></figcaption></figure>
+    <figure class="card"><video src="assets/tour/symmetry.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>🪞 Symmetry anywhere</b><span class="muted small">Drag the mirror line where you want it, then draw both sides at once.</span></figcaption></figure>
+    <figure class="card"><video src="assets/tour/lassoeraser.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>🧽 Lasso eraser</b><span class="muted small">Draw a loop: everything inside is gone.</span></figcaption></figure>
+    <figure class="card"><video src="assets/tour/liquify.mp4" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>🌀 Liquify</b><span class="muted small">Push, twirl — and Restore paints it back.</span></figcaption></figure>
+    <figure class="card"><video src="assets/rig-fox.mp4" muted loop playsinline preload="metadata" data-hover></video><figcaption><b>🦊 Rig and animate</b><span class="muted small">Link parts with bones, pose them, add keyframes. (Hover or tap to play.)</span></figcaption></figure>
+    <figure class="card"><video src="assets/rig-spine.mp4" muted loop playsinline preload="metadata" data-hover></video><figcaption><b>〰 Hair and cloth bones</b><span class="muted small">Physics that swing with the character.</span></figcaption></figure>
+    <figure class="card"><video src="assets/swap-faces.mp4" muted loop playsinline preload="metadata" data-hover></video><figcaption><b>🔁 Swap drawings</b><span class="muted small">Open / closed hands, eyes, mouths in one click.</span></figcaption></figure>
+    <figure class="card"><img src="assets/shots/model3d.png" alt="Posable 3D model" loading="lazy"><figcaption><b>🧍 3D model to pose</b><span class="muted small">Drag a hand and the arm follows; trace over it.</span></figcaption></figure>
+    <figure class="card"><img src="assets/shots/animation.png" alt="Animation timeline" loading="lazy"><figcaption><b>🎞 Animation</b><span class="muted small">Frame by frame, onion skin, tweens, camera, lip-sync, export with sound.</span></figcaption></figure>
+    <figure class="card"><img src="assets/shots/brushes.png" alt="Brushes" loading="lazy"><figcaption><b>🖌 Brushes</b><span class="muted small">120+ tools, and Clip Studio .sut brushes import.</span></figcaption></figure>
+    <figure class="card"><img src="assets/shots/custom.png" alt="Custom themes" loading="lazy"><figcaption><b>🎨 Make it yours</b><span class="muted small">Themes, colours, fonts, icons, layout.</span></figcaption></figure>
+  </div>
+  <p style="margin-top:28px"><a class="btn primary" href="./#start">Start in one click</a> <a class="btn" href="help/">Read the help</a></p>
+</main>
+<footer class="foot"><span><img class="logo sm" src="icon-192.png" alt=""> Inkvessa Draw</span><a href="./">Home</a><a href="help/">Help</a><a href="gallery.html">Gallery</a><a href="studio.html">Studio</a></footer>
+<script src="cloud-config.js"></script>
+<script src="cloud-lib.js"></script>
+<script src="assets/site.js"></script>
+<script>
+  // the longer videos play on hover / tap; the short clips play only while they are on screen (saves phone data)
+  document.querySelectorAll('video[data-hover]').forEach(v => { const f = v.closest('figure'); f.onmouseenter = () => v.play().catch(() => {}); f.onmouseleave = () => v.pause(); f.onclick = () => v.paused ? v.play() : v.pause(); });
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (v.dataset.hover !== undefined) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })); document.querySelectorAll('video').forEach(v => io.observe(v)); }
+</script>
+</body>
+</html>

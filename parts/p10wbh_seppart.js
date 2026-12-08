@@ -4,7 +4,7 @@
    the selection bar under it (p10sb) has ✂ New layer = sepSelection: the selected pixels are CUT from the layer and put
    on a new layer just above, at the same place (same keyframe transform, parent, pivot, opacity, blend, folder). Layer › "Move selection to new layer" does the same for any
    selection. One undo step (timelineOp; the source cel is replaced by an erased copy, never edited in place). */
-const SEP = { gap: 2 };
+const SEP = { gap: 2, mode: 'ink' }; // mode 3.19: 'ink' = the piece you click; 'area' = the colour area between the lines (all layers)
 
 /* pure: connected ink around (sx, sy). alpha = Uint8 alpha per pixel. Connectivity uses pixels with alpha > thr,
    grown by `gap` px (so small gaps join); the part = every pixel with alpha > 0 inside the reached area.
@@ -82,6 +82,7 @@ function sepSelection() {
 }
 function sepClick(o) {
   const l = activeLayer(); if (!sepLayerOk(l)) return;
+  if (SEP.mode === 'area') return sepAreaClick(o);
   const kc = sepCel(l); if (!kc || !kc.c) { toast('Nothing drawn on this frame'); return; }
   const fwd = layerMat(l, state.frame), inv = fwd && invMat(fwd), q = inv ? applyMat(inv, o.x0, o.y0) : [o.x0, o.y0];
   const w = state.w, h = state.h, d = kc.c.getContext('2d').getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
@@ -95,12 +96,30 @@ function sepClick(o) {
   combineSel(g => { if (fwd) g.setTransform(...fwd); g.drawImage(m, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); }, o.shift ? 'add' : o.alt ? 'subtract' : 'replace');
   if (!SEP.told) { SEP.told = true; toast('Selected. Press ✂ New layer under it to move it to its own layer (Shift+click = add more pieces).', 4500); }
 }
+/* 3.19 area mode: the area closed by the lines of every visible layer (like the fill bucket, gaps closed by the
+   fill tool's Close gaps setting), grown 1 px so it reaches under the line edge, becomes the selection */
+function sepAreaClick(o) {
+  const w = state.w, h = state.h, x = Math.round(o.x0), y = Math.round(o.y0);
+  if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const d = compositeFrame(state.frame).getContext('2d').getImageData(0, 0, w, h).data;
+  const r = floodMask(d, w, h, x, y, 12);
+  if (!r) { toast('Click inside an area'); return; }
+  let n = 0; for (let i = 0; i < r.mask.length; i++) n += r.mask[i];
+  if (n > w * h * 0.9) { toast('That area is not closed by lines (or it is the whole page)'); return; }
+  const m = makeCanvas(w, h), mg = m.getContext('2d'), im = mg.createImageData(w, h);
+  for (let i = 0; i < r.mask.length; i++) if (r.mask[i]) im.data[i * 4 + 3] = 255;
+  mg.putImageData(im, 0, 0);
+  combineSel(g => { for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(m, dx, dy); }, o.shift ? 'add' : o.alt ? 'subtract' : 'replace');
+}
 function installSepPart() {
+  SEP.mode = prefs.get('seppart.mode', 'ink') === 'area' ? 'area' : 'ink';
   SEP.gap = +prefs.get('seppart.gap', 2) || 0;
   TOOLDEF.seppart = { name: 'Separate part', kind: 'dragdraw', icon: 'selwand', ddDown: () => {}, ddEnd: sepClick,
     props: body => {
       grp(body, 'Separate part');
       hint(body, 'Click a piece of your drawing to select it (Shift+click = add more pieces, Alt+click = remove). Then press ✂ New layer under the selection: it moves to its own layer, at the same place.');
+      seg(body, [['ink', 'The piece I click'], ['area', 'Area between lines']], SEP.mode, v => { SEP.mode = v; prefs.set('seppart.mode', v); refreshProps(); });
+      if (SEP.mode === 'area') hint(body, 'Area: click inside a shape closed by lines (all layers count). Use it to take a colour area off your colour layer.');
       slider(body, 'Jump gaps', 0, 10, 1, SEP.gap, v => v ? v + 'px' : 'off', v => { SEP.gap = v; prefs.set('seppart.gap', v); });
       btns(body, [['✂ Move selection to new layer', sepSelection]]);
     } };

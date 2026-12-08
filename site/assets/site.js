@@ -2,7 +2,7 @@
 (function () {
   const SB = window.SFSB, $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-  const page = location.pathname.endsWith('account.html') ? 'account' : location.pathname.endsWith('link.html') ? 'link' : /(community|shared|profile|gallery)\.html$/.test(location.pathname) ? 'social' : 'home';
+  const page = location.pathname.endsWith('account.html') ? 'account' : location.pathname.endsWith('link.html') ? 'link' : /(community|shared|profile|gallery|tour)\.html$/.test(location.pathname) ? 'social' : 'home';
   const os = (() => { const u = navigator.userAgent; if (/iPad|iPhone|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/.test(u)) return 'android'; if (/Mac/.test(u)) return 'mac'; if (/Win/.test(u)) return 'windows'; if (/Linux/.test(u)) return 'linux'; return 'web'; })();
 
   function navAccount() {
@@ -45,7 +45,7 @@
     } catch (e) { /* local preview without version.json */ }
     const label = { windows: 'Download for Windows', mac: 'Download for Mac', android: 'Download for Android', ios: 'Get it on iPad / iPhone', linux: 'Download for Linux', web: 'Download' }[os];
     $('#heroDl').textContent = label;
-    const card = document.querySelector(`.dl[data-os="${os}"]`); if (card) card.classList.add('mine');
+    const card = document.querySelector(`.dl[data-os="${os}"]`); if (card) { card.classList.add('mine'); card.parentNode.prepend(card); const n = $('#dlOther'); if (n && os !== 'web') n.hidden = false; }
     if (os === 'ios') $('#heroDl').href = '#download';
     // community
     const grid = $('#commGrid');
