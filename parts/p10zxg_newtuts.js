@@ -13,6 +13,14 @@ const NEW_TUTORIALS = [
     { el: [menuEl('Animation')[0], '#viewport'], t: 'Easing curve', x: 'Click a frame inside a tween, then Animation › <b>〰 Easing curve</b> (or right-click the timeline). Drag the two handles: steep = fast, flat = slow, above the box = overshoot. Presets: ease in / out, back, snap.' },
     { el: [menuEl('Animation')[0], '#viewport'], t: 'Walk cycle guide', x: 'Animation › <b>🚶 Walk cycle guide</b> adds a stick figure on 8, 12 or 16 frames (Contact, Down, Passing, Up) on a guide layer that is never exported. Draw your character over it on the Character layer.', demo: ['Add a walk guide', () => { newDocument(800, 800, 1, 12, false, 'Walk cycle'); walkAdd(8, false); }] }
   ] },
+  { id: 'n_symmove', icon: '🪞', title: 'Move the symmetry line', desc: 'Put the mirror line anywhere, turn it, and let it hide.', steps: [
+    { el: ['#symBtn', '#viewport'], t: 'Move it anywhere', x: 'Turn on <b>Symmetry</b>. Drag the <b>round dot</b> on the pink line to move it anywhere on the page (it snaps to the centre), and the <b>diamond</b> to turn it (Shift = 15° steps).', demo: ['Turn symmetry on', () => CMD.symVertical()] },
+    { el: ['#symBtn', '#viewport'], t: 'It hides by itself', x: 'When you are not using it, the line fades away so you see only your drawing. It comes back when you open Symmetry ▾, move the mouse near it, or pick the Symmetry ruler. Tick <b>Always show the line</b> in Symmetry ▾ to keep it.' }
+  ] },
+  { id: 'n_seppart', icon: '✂', title: 'Separate a part onto its own layer', desc: 'Click a piece of your drawing: it moves to a new layer.', steps: [
+    { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Click a part', x: 'Pick <b>Auto select › Separate part</b> and click a piece of your drawing (an arm, a hat, an eye…). Everything touching it is <b>cut</b> from the layer and put on a <b>new layer</b> just above, at the same place — not a copy. <b>Jump gaps</b> joins pieces with tiny gaps.', demo: ['Choose Separate part', () => CMD.sepPartTool()] },
+    { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Or select it', x: 'Select any area with a selection tool, then <b>Layer › ✂ Move selection to new layer</b> (Ctrl+Shift+X), or click inside the selection with Separate part. Undo puts it back in one step.' }
+  ] },
   { id: 'n_brush2', icon: '🖌', title: 'Brush pack 2', desc: 'Watercolour, brush pen, markers, charcoal, pastel, crayon, spray.', steps: [
     { el: ['#toolbox [data-group=pack2]', '#viewport'], t: '12 new brushes', x: 'The <b>Brush pack 2</b> group has three tabs: <b>Watercolour</b> (flat wash, round, wet bloom, splatter), <b>Ink & marker</b> (brush pen, alcohol marker, fine liner, dip pen) and <b>Texture</b> (charcoal, pastel, crayon, spray paint).', demo: ['Choose the brush pen', () => { selectGroup('pack2'); selectTool('p2brushpen'); }] }
   ] },

@@ -7,7 +7,7 @@ const H = require('./harness.cjs');
   const ok = []; const check = (n, c) => { ok.push(!!c); console.log((c ? 'ok   ' : 'FAIL ') + n); };
   const SF = (fn, a) => pg.evaluate(fn, a);
   const ids = await SF(() => window.__sketchforge.TUTORIALS.filter(t => t.cat === 'New in 3.x').map(t => t.id));
-  check('16 tutorials in "New in 3.x": ' + ids.join(' '), ids.length === 16);
+  check('18 tutorials in "New in 3.x": ' + ids.join(' '), ids.length === 18);
   check('each in the Help menu', await SF(ids => ids.every(id => window.__sketchforge.MENUS.find(m => m[0] === 'Help')[1].some(x => Array.isArray(x) && x[1] === 'tut_' + id)), ids));
   for (const id of ids) {
     const n = await SF(id => window.__sketchforge.TUTORIALS.find(t => t.id === id).steps.length, id);

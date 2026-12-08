@@ -225,6 +225,22 @@ const TESTS = {
     if (Math.abs(a.legL.foot[0] + c.legL.foot[0]) > 0.05) return 'half a cycle later the legs swap';
     return [a, b, c].every(p => p.head[1] > 0.85 && p.legL.foot[1] > -0.05) || 'figure stands on the ground';
   },
+  'symmetry line move / turn / fade (symAxisFrom, symFadeAlpha…)': () => {
+    const a = symAxisFrom(100, 50, Math.PI / 2, 10), i = symAxisInfo(a);
+    if (Math.abs(i.cx - 100) > 1e-9 || Math.abs(i.cy - 50) > 1e-9 || Math.abs(i.th - Math.PI / 2) > 1e-9 || Math.abs(a.y1 - a.y0 - 20) > 1e-9) return 'axis round trip';
+    if (Math.abs(symSnapAngle(0.27, Math.PI / 12) - Math.PI / 12) > 1e-9) return 'snap 15°';
+    if (symFadeAlpha(100, 200, 50) !== 1 || symFadeAlpha(225, 200, 50) !== 0.5 || symFadeAlpha(400, 200, 50) !== 0) return 'fade';
+    const c = symSnapCentre(203, 140, 400, 300, 5); if (c.x !== 200 || c.y !== 140) return 'snap centre ' + JSON.stringify(c);
+    return Math.abs(symLineDist(10, 5, [0, 0], 1, 0) - 5) < 1e-9 || 'line distance';
+  },
+  'separate part (partMask)': () => {
+    const w = 20, h = 10, a = new Uint8Array(w * h), put = (x0, y0, x1, y1, v = 255) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y * w + x] = v; };
+    put(1, 1, 4, 4); put(6, 1, 7, 2); put(14, 5, 17, 8); put(5, 3, 5, 3, 6); // 1 px gap to the second square; faint pixel between
+    const r0 = partMask(a, w, h, 2, 2, 0); if (!r0 || r0.n !== 16 || r0.box.w !== 4) return 'no gap jumping: only the clicked square ' + (r0 && r0.n);
+    const r2 = partMask(a, w, h, 2, 2, 2); if (!r2 || r2.n !== 16 + 4 + 1 || r2.mask[6 * w + 15]) return 'gap 2 joins the near square and the faint pixel, not the far one ' + (r2 && r2.n);
+    const near = partMask(a, w, h, 12, 6, 0, 16, 3); if (!near || near.box.x !== 14) return 'click near a part picks it';
+    return partMask(a, w, h, 10, 0, 0, 16, 2) === null || 'empty paper = nothing';
+  },
   'colour harmony (harmonyColors)': () => {
     for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
     const comp = hexToHsv(harmonyColors('#ff0000', 'comp')[1]); if (Math.abs(comp.h - 180) > 2) return 'complement of red is cyan: ' + comp.h;

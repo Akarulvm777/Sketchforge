@@ -96,7 +96,7 @@ const TP_DRAW = {
 };
 /* tools that look like another one */
 Object.assign(TP_DRAW, { fillone: TP_DRAW.fill, fillref: TP_DRAW.fill, filllasso: TP_DRAW.fillenclose, selpen: TP_DRAW.sellasso, selerase: TP_DRAW.sellasso,
-  selshrink: TP_DRAW.selrect, selwandone: TP_DRAW.selwand, selwandref: TP_DRAW.selwand, bonepose: TP_DRAW.bone, bonechain: TP_DRAW.bone });
+  selshrink: TP_DRAW.selrect, selwandone: TP_DRAW.selwand, seppart: TP_DRAW.selwand, selwandref: TP_DRAW.selwand, bonepose: TP_DRAW.bone, bonechain: TP_DRAW.bone });
 
 function toolPreview(id) {
   const def = TOOLDEF[id]; if (!def) return null;
