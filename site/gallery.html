@@ -23,7 +23,10 @@
   <p class="muted">Art made with Inkvessa Draw by the community. Tap a picture to see it big. Made something? <a href="shared.html#art">Share it</a> and it shows up here.</p>
   <section id="gNotSetUp" class="card narrow" hidden><h2>The gallery opens soon</h2><p class="muted">Online features are not switched on for this website yet.</p></section>
   <div id="gMain" hidden>
-    <div class="ctabs gsort"><button data-s="liked" class="on">❤ Most liked</button><button data-s="week">🔥 This week</button><button data-s="new">🆕 Newest</button></div>
+    <section class="gchal card" id="gChal"><p class="kicker">🏆 This week's challenge <span id="gChalDates" class="muted small"></span></p><h2 id="gChalTheme"></h2>
+      <p class="muted small">Draw it in Inkvessa, then share it on <a href="shared.html#art">Shared</a> with “Enter this week's challenge” ticked. The most liked entries show first here.</p>
+      <p><a class="btn primary" href="studio.html?start=illust">✏️ Draw it now</a> <a class="btn" href="shared.html#art">Share my entry</a></p></section>
+    <div class="ctabs gsort"><button data-s="liked" class="on">❤ Most liked</button><button data-s="challenge">🏆 Challenge</button><button data-s="week">🔥 This week</button><button data-s="new">🆕 Newest</button></div>
     <div id="gGrid" class="ggrid"></div>
   </div>
   <dialog id="gView" class="gview"><button type="button" class="gclose" aria-label="Close">✕</button><div class="gmedia"></div><div class="ginfo"></div></dialog>

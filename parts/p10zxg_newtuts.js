@@ -21,6 +21,12 @@ const NEW_TUTORIALS = [
     { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Click a part', x: 'Pick <b>Auto select › Separate part</b> and click a piece of your drawing (an arm, a hat, an eye…): it is <b>selected</b>, like a selection tool (Shift+click adds more pieces). Press <b>✂ New layer</b> on the bar under it: the piece is <b>cut</b> onto a new layer just above, at the same place — not a copy. <b>Jump gaps</b> joins pieces with tiny gaps.', demo: ['Choose Separate part', () => CMD.sepPartTool()] },
     { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Or select it', x: 'Any selection works too: select an area with a selection tool and press <b>✂ New layer</b> on the bar under it (or Ctrl+Shift+X). Undo puts it back in one step.' }
   ] },
+  { id: 'n_tools319', icon: '🧽', title: 'Lasso eraser, recolour a part, liquify', desc: 'Erase with a loop, recolour a piece by clicking it, restore liquify.', steps: [
+    { el: ['#toolbox [data-group=eraser]', '#viewport'], t: 'Lasso eraser', x: '<b>Eraser › Lasso eraser</b>: draw a loop — everything inside it is erased at once.', demo: ['Choose the lasso eraser', () => { selectGroup('eraser'); selectTool('eraselasso'); }] },
+    { el: ['#toolbox [data-group=fill]', '#viewport'], t: 'Recolour a part', x: '<b>Fill › Recolour part</b>: click a line or a shape — the whole piece takes the main colour. <b>Keep shading</b> keeps its light and dark parts.', demo: ['Choose Recolour part', () => { selectGroup('fill'); selectTool('fillpart'); }] },
+    { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Separate by area', x: '<b>Separate part</b> now has <b>Area between lines</b>: click inside a shape closed by lines to select that colour area (useful on a colour layer).' },
+    { el: ['#viewport'], t: 'Liquify', x: 'The <b>Liquify</b> brush has <b>Twirl left</b> and <b>Restore</b> (paints the drawing back), and pen pressure sets the strength.' }
+  ] },
   { id: 'n_brush2', icon: '🖌', title: 'Brush pack 2', desc: 'Watercolour, brush pen, markers, charcoal, pastel, crayon, spray.', steps: [
     { el: ['#toolbox [data-group=pack2]', '#viewport'], t: '12 new brushes', x: 'The <b>Brush pack 2</b> group has three tabs: <b>Watercolour</b> (flat wash, round, wet bloom, splatter), <b>Ink & marker</b> (brush pen, alcohol marker, fine liner, dip pen) and <b>Texture</b> (charcoal, pastel, crayon, spray paint).', demo: ['Choose the brush pen', () => { selectGroup('pack2'); selectTool('p2brushpen'); }] }
   ] },

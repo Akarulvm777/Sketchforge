@@ -77,5 +77,20 @@
   SB.download = (bucket, path) => authed(`/storage/v1/object/authenticated/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, { type: 'blob' });
   SB.publicUrl = (bucket, path) => `${base}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
   SB.remove = (bucket, paths) => authed(`/storage/v1/object/${bucket}`, { method: 'DELETE', body: { prefixes: paths } });
+  /* weekly drawing challenge (3.19): the same theme for everyone, chosen from the ISO week; entries carry the tag in
+     their description (shared_items.description), so no new table is needed */
+  const WEEK_THEMES = ['A creature that lives in a teacup', 'Your favourite food as a character', 'A city on the back of a whale', 'Robot gardener',
+    'Rainy day in a fantasy town', 'Draw a friend as a superhero', 'Something tiny, drawn huge', 'Night market', 'A dragon who is scared of something',
+    'Your room in 100 years', 'Underwater picnic', 'A hero\'s worst day', 'Two animals swapped heads', 'Lost in space with a cat',
+    'A shop that sells feelings', 'Cosy winter cabin', 'Mythical pet', 'A monster under the bed, but friendly', 'Self-portrait as a plant',
+    'Sky islands', 'A tiny walk cycle (animation)', 'Haunted toy', 'Breakfast for a giant', 'The last leaf of autumn', 'Pixel art adventurer',
+    'Ocean of clouds', 'Street musician', 'A door to another world', 'Fruit knights', 'Sleepy moon'];
+  SB.challenge = (date = new Date()) => {
+    const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())), day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day); // Thursday of this ISO week
+    const y = d.getUTCFullYear(), w = Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7), key = `${y}-W${String(w).padStart(2, '0')}`;
+    const mon = new Date(d); mon.setUTCDate(d.getUTCDate() - 3); const sun = new Date(d); sun.setUTCDate(d.getUTCDate() + 3);
+    return { key, tag: '#challenge-' + key, theme: WEEK_THEMES[(y * 53 + w) % WEEK_THEMES.length], from: mon.toISOString().slice(0, 10), to: sun.toISOString().slice(0, 10) };
+  };
   window.SFSB = SB;
 })();

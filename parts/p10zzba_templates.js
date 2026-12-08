@@ -92,7 +92,29 @@ function makeStart(kind) {
   if (kind === 'game') { pixelNew('tiles', { tile: 16, cols: 8, rows: 8, palette: 3 }); toast('A tileset of 16 × 16 tiles. Pixel › Tile preview checks that a tile repeats without seams.', 6000); return; }
   if (kind === 'stickers') { tplStart('stickers'); toast('One sticker per box. When it moves: Animation › Export animation › Animated sticker.', 6000); return; }
 }
+/* 3.19: one-click starters from the website: app/?start=<kind or template id> (studio.html passes its own ?start= on).
+   Pure check: which start to run, or null. */
+const START_KINDS = ['illust', 'comic', 'anim', 'pixel', 'sprite', 'game', 'stickers'];
+function startParam(search) {
+  const v = (new URLSearchParams(search || '').get('start') || '').toLowerCase();
+  if (START_KINDS.includes(v)) return { kind: v };
+  if (TEMPLATES.some(t => t.id === v)) return { tpl: v };
+  return null;
+}
+function startFromUrl() {
+  const s = startParam(location.search); if (!s) return;
+  if (typeof tutState === 'object') { tutState.seen = true; if (typeof tutSave === 'function') tutSave(); } // the starter replaces the "what do you want to make?" card
+  const go = () => {
+    const w = document.getElementById('tutWelcome'); if (w) w.remove();
+    if (typeof hubClose === 'function') try { hubClose(); } catch (e) { /* no hub */ }
+    if (s.kind) makeStart(s.kind); else tplStart(s.tpl);
+    try { window.history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* file:// */ }
+  };
+  const wait = () => window.__sketchforgeReady && !document.getElementById('sfWelcome') ? setTimeout(go, 200) : setTimeout(wait, 150);
+  wait();
+}
 function installTemplates() {
+  startFromUrl();
   CMD.templates = () => { if (typeof hubOpen === 'function') hubOpen('home'); };
   for (const t of TEMPLATES) CMD['tpl_' + t.id] = () => tplStart(t.id);
   const F = MENUS.find(m => m[0] === 'File');

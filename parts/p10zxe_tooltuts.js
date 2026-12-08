@@ -44,7 +44,7 @@ const TOOL_TIPS = {
   sparkle: 'Little sparkles along the stroke.', glitter: 'Glitter dots.', dapple: 'Soft spots of light, like sun through leaves.', petal: 'Petals scattered along the stroke.', heart: 'Hearts.', bubble: 'Bubbles.', feather: 'Feathers.',
   toneera: 'Erases tone only.', shadowpen: 'A solid black shadow pen.', hatchbrush: 'Paints hatching lines.', xhatchbrush: 'Paints cross-hatching.', stipple: 'Paints little dots (stippling).',
   bone: 'Click a part, then the part it hangs from: they are linked; drag the dot to place the joint.', bonepose: 'Drag a part to turn it around its joint; everything attached follows.', bonechain: 'Click points along hair or cloth, from where it is attached to its tip: the drawing bends and flows when the body moves.', vecedit: 'On a vector layer: click a line to pick it, drag to bend it; change its thickness in Tool Property.', vecerase: 'On a vector layer: rub a line to erase it up to where it crosses other lines.',
-  fill: 'Fills an area using the lines on all layers.', fillone: 'Fills using only the current layer.', fillref: 'Fills using the layers marked as reference.', fillenclose: 'Draw around an area: every closed shape inside is filled.', filllasso: 'Draw a lasso: the inside is filled.',
+  fill: 'Fills an area using the lines on all layers.', fillone: 'Fills using only the current layer.', fillref: 'Fills using the layers marked as reference.', fillenclose: 'Draw around an area: every closed shape inside is filled.', filllasso: 'Draw a lasso: the inside is filled.', eraselasso: 'Draw a loop: everything inside it is erased.', fillpart: 'Click a line or shape: the whole piece takes the main colour, shading kept.',
   linear: 'A straight gradient from the main to the sub colour.', radial: 'A round gradient from the middle out.', gerase: 'Fades the layer out along the gradient.', gmanga: 'A dotted manga gradient.',
   pick: 'Click anywhere to take that colour. Tip: hold the pen still at the start of a stroke to pick a colour without changing tool.',
   selrect: 'Drag a rectangle.', selellipse: 'Drag an ellipse.', sellasso: 'Draw around the area.', selpoly: 'Click corners; double-click to close.', selpen: 'Paint the selection with a brush.', selerase: 'Paint to remove from the selection.', selshrink: 'Draw around: the selection shrinks to what you drew around.',
@@ -86,7 +86,7 @@ const ttWave = (x0, x1, y, a) => Array.from({ length: 28 }, (_, i) => [x0 + (x1 
 async function toolTry(id) {
   await toolPractice();
   const T = TOOLDEF[id]; if (!T) return;
-  const needsInk = T.erase || /blend|blurtool|finger|liquify|fill|selwand|move|puppet|snapera|bonepose/.test(id) || (settings[id] && settings[id].smudge != null);
+  const needsInk = T.erase || /eraselasso|blend|blurtool|finger|liquify|fill|selwand|move|puppet|snapera|bonepose/.test(id) || (settings[id] && settings[id].smudge != null);
   if (needsInk) { // something to work on: coloured strokes and a closed shape
     selectTool('pen'); const s = settings.pen, sz = s.size; s.size = 26; setColor('#3a6bd6');
     await ttDrag(ttWave(150, 750, 220, 40)); setColor('#e0603a'); await ttDrag(ttWave(150, 750, 300, 30));

@@ -59,6 +59,7 @@
 
 <script>
   const app = document.getElementById('app'), body = document.body;
+  { const s = new URLSearchParams(location.search).get('start'); if (s && /^[a-z]+$/.test(s)) app.src = 'app/?start=' + s; } // one-click starters (website "Start with…")
   app.addEventListener('load', () => { document.getElementById('loading').remove(); try { app.contentWindow.focus(); } catch (e) {} });
   const setMin = m => { body.classList.toggle('min', m); try { localStorage.setItem('sf_studio_min', m ? '1' : '0'); } catch (e) {} };
   document.getElementById('min').onclick = () => setMin(true);

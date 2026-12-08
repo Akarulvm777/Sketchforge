@@ -4,6 +4,17 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.19: lasso eraser, recolour a part, better liquify, and a bigger website
+
+- 🧽 **Lasso eraser** (Eraser group): draw a loop — everything inside it is erased at once.
+- 🎨 **Recolour part** (Fill group): click a line or a shape and the whole piece takes the main colour. **Keep shading** keeps its light and dark parts.
+- ✂ **Separate part** has a second mode, **Area between lines**: click inside a shape closed by lines (all layers count) to select that colour area — handy to take a colour off your colour layer.
+- 🌀 **Liquify brush**: new **Twirl left** and **Restore** (paints the drawing back the way it was), and pen pressure now sets the strength.
+- 🌐 Website: **Start in one click** — pick Illustration, Comic, Animation, Pixel art, Sprite, Stickers, Character sheet or Speed paint and the studio opens with that file ready.
+- 🌐 Website: a **feature tour** page with short clips recorded in the real app, and **Help** pages with every tutorial and common question (searchable).
+- 🌐 Website: a **weekly drawing challenge** on the Gallery — tick “Enter this week's challenge” when you share your art on Shared.
+- 🌐 Website: the download card for your device now comes first.
+
 ## 3.18: a symmetry line you can move, and separate a part onto its own layer
 
 - ✂ **Separate part** (Auto select group): click a piece of your drawing — an arm, a hat, an eye — to select it (Shift+click adds more pieces). The bar under the selection has **✂ New layer**: the piece is cut from the layer and put on its own new layer, at the same place (not a copy). Works with any selection, also Ctrl+Shift+X.

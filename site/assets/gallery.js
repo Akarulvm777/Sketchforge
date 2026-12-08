@@ -5,7 +5,10 @@
   const S = window.SFSocial, { SB, $, esc } = S;
   if (!SB || !SB.ready) { $('#gNotSetUp').hidden = false; return; }
   $('#gMain').hidden = false;
-  let sort = 'liked', rows = [], likes = new Map();
+  let sort = location.hash === '#challenge' ? 'challenge' : 'liked', rows = [], likes = new Map();
+  const ch = SB.challenge();
+  $('#gChalTheme').textContent = ch.theme; $('#gChalDates').textContent = '· ' + ch.from + ' → ' + ch.to;
+  document.querySelectorAll('.gsort [data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === sort));
   async function load() {
     const G = $('#gGrid'); G.innerHTML = '<p class="muted small">Loading…</p>';
     try {
@@ -21,8 +24,9 @@
     const G = $('#gGrid'), weekAgo = Date.now() - 7 * 864e5;
     let list = rows.slice();
     if (sort === 'week') list = list.filter(r => new Date(r.created_at).getTime() >= weekAgo);
+    if (sort === 'challenge') list = list.filter(r => (r.description || '').includes(ch.tag));
     if (sort !== 'new') list.sort((a, b) => (likes.get(b.id) || 0) - (likes.get(a.id) || 0) || new Date(b.created_at) - new Date(a.created_at));
-    if (!list.length) { G.innerHTML = `<p class="muted">${sort === 'week' ? 'Nothing new this week yet.' : 'No art shared yet — be the first!'} <a href="shared.html#art">Share yours</a></p>`; return; }
+    if (!list.length) { G.innerHTML = `<p class="muted">${sort === 'challenge' ? 'No entries yet this week — be the first!' : sort === 'week' ? 'Nothing new this week yet.' : 'No art shared yet — be the first!'} <a href="shared.html#art">Share yours</a></p>`; return; }
     G.innerHTML = list.map((r, i) => { const url = SB.publicUrl('shared', r.file_path);
       return `<figure class="gitem" data-i="${rows.indexOf(r)}">${r.kind === 'timelapse' ? `<video muted loop playsinline preload="metadata" src="${esc(url)}"></video><span class="gbadge">▶ Time-lapse</span>` : `<img loading="lazy" src="${esc(url)}" alt="${esc(r.name)}">`}
         <figcaption><b>${esc(r.name || 'Untitled')}</b><span>${esc(S.nameOf(r.user_id, r.author))} · ❤ ${likes.get(r.id) || 0}</span></figcaption></figure>`; }).join('');

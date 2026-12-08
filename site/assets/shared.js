@@ -24,7 +24,9 @@
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => open(b.dataset.tab));
   $('#cSort').onchange = load;
   $('#cShare').querySelectorAll('[name=origin]').forEach(r => r.onchange = () => { $('#cCreditRow').hidden = $('#cShare').origin.value !== 'other'; });
-  function show() { const signed = !!S.me(); $('#cSignin').hidden = signed; $('#cShareBox').hidden = !signed; load(); }
+  const ch = SB.challenge && SB.challenge();
+  if (ch) $('#cChallengeTheme').textContent = ch.theme;
+  function show() { $('#cChallengeRow').hidden = !ch || tab !== 'art'; const signed = !!S.me(); $('#cSignin').hidden = signed; $('#cShareBox').hidden = !signed; load(); }
   async function load() {
     const L = $('#cList'); L.innerHTML = '<p class="muted small">Loading…</p>';
     try {
@@ -45,7 +47,7 @@
     const kind = tab === 'art' ? (/^video\//.test(file.type) ? 'timelapse' : 'art') : (/\.sftheme$/i.test(file.name) ? 'theme' : 'brush');
     msg.textContent = 'Uploading…';
     try {
-      await S.publish({ file, kind, name: f.name.value.trim(), description: f.description.value.trim(), origin, credit: origin === 'other' ? f.credit.value.trim() : '' });
+      await S.publish({ file, kind, name: f.name.value.trim(), description: ((f.challenge && f.challenge.checked && ch ? ch.tag + ' ' : '') + f.description.value.trim()).slice(0, 500), origin, credit: origin === 'other' ? f.credit.value.trim() : '' });
       f.reset(); $('#cCreditRow').hidden = true; msg.textContent = 'Published!'; load();
     } catch (er) { msg.textContent = 'Could not publish: ' + er.message; }
   };
