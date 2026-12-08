@@ -426,6 +426,19 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Show closing lines (red) before filling|แสดงเส้นปิดช่อง (สีแดง) ก่อนเติมสี|Afficher les traits de fermeture (rouge) avant de remplir|Mostrar líneas de cierre (rojo) antes de rellenar|Mostrar linhas de fechamento (vermelho) antes de preencher|Schließlinien (rot) vor dem Füllen zeigen|塗る前に閉じ線（赤）を表示|填充前显示闭合线（红色）|채우기 전에 닫는 선(빨강) 표시
+Stabiliser:|ตัวกันสั่น:|Stabilisateur :|Estabilizador:|Estabilizador:|Stabilisator:|手ブレ補正:|防抖:|손떨림 보정:
+Low|ต่ำ|Faible|Bajo|Baixo|Niedrig|弱|低|낮음
+Mid|กลาง|Moyen|Medio|Médio|Mittel|中|中|중간
+High|สูง|Fort|Alto|Alto|Hoch|強|高|높음
+Trace image|ลอกภาพ|Décalquer l'image|Calcar imagen|Decalcar imagem|Bild durchpausen|画像をトレース|描摹图像|이미지 따라 그리기
+Detail|รายละเอียด|Détail|Detalle|Detalhe|Detail|詳細|细节|디테일
+Thickness|ความหนา|Épaisseur|Grosor|Espessura|Dicke|太さ|粗细|두께
+Hide the picture|ซ่อนภาพ|Masquer l'image|Ocultar la imagen|Ocultar a imagem|Bild ausblenden|画像を隠す|隐藏图片|그림 숨기기
+Trace|ลอก|Décalquer|Calcar|Decalcar|Durchpausen|トレース|描摹|따라 그리기
+Same colour only|เฉพาะสีเดียวกัน|Même couleur seulement|Solo el mismo color|Só a mesma cor|Nur gleiche Farbe|同じ色のみ|仅相同颜色|같은 색만
+Whole piece|ทั้งชิ้น|Morceau entier|Pieza entera|Peça inteira|Ganzes Stück|パーツ全体|整个部分|조각 전체
+Bend at a joint (the new part follows its old layer)|งอที่ข้อต่อ (ส่วนใหม่ตามเลเยอร์เดิม)|Plier à une articulation (la nouvelle partie suit son ancien calque)|Doblar en una articulación (la parte nueva sigue a su capa anterior)|Dobrar numa articulação (a nova parte segue a camada antiga)|Am Gelenk beugen (das neue Teil folgt seiner alten Ebene)|関節で曲げる（新しいパーツは元のレイヤーに従う）|在关节处弯曲（新部分跟随原图层）|관절에서 굽히기 (새 부분이 원래 레이어를 따라감)
 Lasso eraser|ยางลบบ่วงบาศ|Gomme lasso|Borrador de lazo|Borracha laço|Lasso-Radierer|投げなわ消しゴム|套索橡皮擦|올가미 지우개
 Recolour part|เปลี่ยนสีส่วน|Recolorer une partie|Recolorear parte|Recolorir parte|Teil umfärben|パーツの色を変える|部分重新上色|부분 색 바꾸기
 Twirl right|บิดขวา|Tourbillon à droite|Remolino a la derecha|Redemoinho à direita|Strudel rechts|右にねじる|向右旋转|오른쪽 소용돌이

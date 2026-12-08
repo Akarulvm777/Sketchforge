@@ -258,6 +258,27 @@ const TESTS = {
     return S.challenge(new Date('2021-01-01T12:00:00Z')).key === '2020-W53' || 'year edge';
   },
   'one-click starter from the website (startParam)': () => JSON.stringify([startParam('?start=anim'), startParam('?start=bounce'), startParam('?start=nope'), startParam('')]) === '[{"kind":"anim"},{"tpl":"bounce"},null,null]',
+  'gap closing preview (gapBridges)': () => {
+    const w = 30, h = 20, wall = new Uint8Array(w * h);
+    for (let x = 2; x < 28; x++) { if (x < 13 || x > 15) wall[10 * w + x] = 1; } // a line with a 3 px gap at x 13..15
+    const b = gapBridges(wall, w, h, 4); if (!b[10 * w + 14]) return 'the gap is bridged';
+    if (b[3 * w + 5] || b[10 * w + 5]) return 'nothing away from the gap, never on the line itself';
+    const b2 = gapBridges(wall, w, h, 2); return !b2[10 * w + 14] || 'a 3 px gap is too wide for Close gaps 2';
+  },
+  'trace image (traceEdges)': () => {
+    const w = 20, h = 20, d = new Uint8ClampedArray(w * h * 4).fill(255);
+    for (let y = 0; y < h; y++) for (let x = 10; x < w; x++) { const j = (y * w + x) * 4; d[j] = d[j + 1] = d[j + 2] = 0; } // black right half
+    const E = traceEdges(d, w, h, 50, 1); if (!E[10 * w + 10] && !E[10 * w + 9]) return 'edge found at the border';
+    if (E[10 * w + 3] || E[10 * w + 16]) return 'flat areas stay empty';
+    const T = traceEdges(d, w, h, 50, 3); return T[10 * w + 7] > 0 || 'thickness grows the line';
+  },
+  'recolour same-colour area (sameColourMask)': () => {
+    const w = 6, h = 2, d = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) { const x = i % w, j = i * 4; d[j] = x < 3 ? 200 : 20; d[j + 1] = 50; d[j + 2] = 50; d[j + 3] = x === 5 ? 0 : 255; }
+    const r = sameColourMask(d, w, h, 1, 0); if (!r || r.n !== 6 || r.mask[3]) return 'left colour block only ' + (r && r.n);
+    const r2 = sameColourMask(d, w, h, 3, 1); if (!r2 || r2.n !== 4 || r2.mask[5]) return 'transparent pixels never join';
+    return sameColourMask(d, w, h, 5, 0) === null || 'clicking empty = nothing';
+  },
   'recolour part (recolorPixels)': () => {
     const d = new Uint8ClampedArray([100, 100, 100, 255, 200, 200, 200, 255, 50, 50, 50, 0, 10, 20, 30, 255]), m = new Uint8Array([1, 1, 1, 0]);
     const flat = new Uint8ClampedArray(d); if (recolorPixels(flat, m, [255, 0, 0], false) !== 2) return 'counts visible masked pixels';
