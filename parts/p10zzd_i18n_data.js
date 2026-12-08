@@ -426,6 +426,9 @@ Rasterize text (make it a picture)|แปลงข้อความเป็น
 Update text|อัปเดตข้อความ|Mettre à jour le texte|Actualizar texto|Atualizar texto|Text aktualisieren|テキストを更新|更新文字|텍스트 업데이트
 Place text|วางข้อความ|Placer le texte|Colocar texto|Colocar texto|Text einfügen|テキストを配置|放置文字|텍스트 배치
 Frame border|ขอบช่อง|Bord de case|Borde de viñeta|Borda de quadro|Panelrahmen|コマ枠|分格框|칸 테두리
+Always show the line|แสดงเส้นตลอดเวลา|Toujours afficher la ligne|Mostrar siempre la línea|Mostrar sempre a linha|Linie immer anzeigen|線を常に表示|始终显示线条|선 항상 표시
+Move the symmetry line|ย้ายเส้นสมมาตร|Déplacer la ligne de symétrie|Mover la línea de simetría|Mover a linha de simetria|Symmetrielinie verschieben|対称線を動かす|移动对称线|대칭선 이동
+Drag the round dot on the line to move it anywhere, the diamond to turn it. The line hides when you are not using it.|ลากจุดกลมบนเส้นเพื่อย้ายไปที่ใดก็ได้ ลากรูปเพชรเพื่อหมุน เส้นจะซ่อนเมื่อไม่ได้ใช้|Faites glisser le point rond sur la ligne pour la déplacer, le losange pour la tourner. La ligne se cache quand vous ne l'utilisez pas.|Arrastra el punto redondo de la línea para moverla, el rombo para girarla. La línea se oculta cuando no la usas.|Arraste o ponto redondo da linha para movê-la, o losango para girá-la. A linha some quando você não a usa.|Ziehe den runden Punkt auf der Linie, um sie zu verschieben, die Raute, um sie zu drehen. Die Linie verschwindet, wenn du sie nicht benutzt.|線上の丸い点をドラッグして移動、ひし形で回転。使っていないときは線が隠れます。|拖动线上的圆点可随意移动，拖动菱形可旋转。不用时线条会自动隐藏。|선 위의 둥근 점을 끌어 옮기고, 마름모로 돌리세요. 사용하지 않을 때는 선이 숨겨집니다.
 Easing curve…|เส้นโค้งความเร็ว…|Courbe d'accélération…|Curva de aceleración…|Curva de aceleração…|Beschleunigungskurve…|イージングカーブ…|缓动曲线…|이징 곡선…
 Easing curve|เส้นโค้งความเร็ว|Courbe d'accélération|Curva de aceleración|Curva de aceleração|Beschleunigungskurve|イージングカーブ|缓动曲线|이징 곡선
 Use this curve|ใช้เส้นโค้งนี้|Utiliser cette courbe|Usar esta curva|Usar esta curva|Diese Kurve verwenden|このカーブを使う|使用此曲线|이 곡선 사용

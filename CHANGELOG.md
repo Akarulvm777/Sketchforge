@@ -4,6 +4,11 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.18: a symmetry line you can move
+
+- 🪞 **Move the symmetry line anywhere**: drag the round dot on the pink line to put it wherever you want (not only the page centre — it still snaps there), and drag the diamond to turn it (Shift = 15° steps). Works with mirror, 4-way, radial and kaleidoscope.
+- 👻 **The line hides by itself** when you are not using it, so you only see your drawing. It comes back when you open Symmetry ▾, move the mouse near it or pick the Symmetry ruler. Symmetry ▾ › **Always show the line** keeps it on screen.
+
 ## 3.17: easing curves, walk cycles, brush pack 2, pixel art levels and a website gallery
 
 - 〰 **Easing curve** for tweens (Animation menu, or right-click the timeline): drag two handles to make a motion start slow, end slow, overshoot or snap, with ready presets and a live preview.

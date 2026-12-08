@@ -310,7 +310,7 @@ function init() {
     installMultiDoc, installSession, installAutoSave, installMobile, installTouchBar, installWelcome, installTutorials, installUpdater, // documents, start
     installCloud, installBackup, buildMenus,
     installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installHistoryPanel, installKeys, installComicExport, installSticker, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing
-    installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry,   // animation, files
+    installAnim, installVideo, installPSD, installReuse, installRig, installUiExtras, installTimelapse, installSymmetry, installSymMove,   // animation, files
     installAnimPlus, installShapeTween, installAnimEase, installImport, installEffects, installFx2, installHold, installBoneTool, installChainBones, installSkeleton,
     installLayersPro, installFoxRig, installSwapTutorial, install3DGizmo, install3DCanvas, install3DLayer, installPoseLib, installReset,    // 3D, reset
     installStartHub, installTemplates, installDaily, installToolTutorials, installMoreTutorials, installMangaPage, installSwap, installLipSync, installFace, // home, learn
