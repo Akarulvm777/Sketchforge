@@ -17,6 +17,10 @@ const NEW_TUTORIALS = [
     { el: ['#symBtn', '#viewport'], t: 'Move it anywhere', x: 'Turn on <b>Symmetry</b>. Drag the <b>round dot</b> on the pink line to move it anywhere on the page (it snaps to the centre), and the <b>diamond</b> to turn it (Shift = 15° steps).', demo: ['Turn symmetry on', () => CMD.symVertical()] },
     { el: ['#symBtn', '#viewport'], t: 'It hides by itself', x: 'When you are not using it, the line fades away so you see only your drawing. It comes back when you open Symmetry ▾, move the mouse near it, or pick the Symmetry ruler. Tick <b>Always show the line</b> in Symmetry ▾ to keep it.' }
   ] },
+  { id: 'n_seppart', icon: '✂', title: 'Separate a part onto its own layer', desc: 'Click a piece of your drawing: it moves to a new layer.', steps: [
+    { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Click a part', x: 'Pick <b>Auto select › Separate part</b> and click a piece of your drawing (an arm, a hat, an eye…). Everything touching it is <b>cut</b> from the layer and put on a <b>new layer</b> just above, at the same place — not a copy. <b>Jump gaps</b> joins pieces with tiny gaps.', demo: ['Choose Separate part', () => CMD.sepPartTool()] },
+    { el: ['#toolbox [data-group=wand]', '#viewport'], t: 'Or select it', x: 'Select any area with a selection tool, then <b>Layer › ✂ Move selection to new layer</b> (Ctrl+Shift+X), or click inside the selection with Separate part. Undo puts it back in one step.' }
+  ] },
   { id: 'n_brush2', icon: '🖌', title: 'Brush pack 2', desc: 'Watercolour, brush pen, markers, charcoal, pastel, crayon, spray.', steps: [
     { el: ['#toolbox [data-group=pack2]', '#viewport'], t: '12 new brushes', x: 'The <b>Brush pack 2</b> group has three tabs: <b>Watercolour</b> (flat wash, round, wet bloom, splatter), <b>Ink & marker</b> (brush pen, alcohol marker, fine liner, dip pen) and <b>Texture</b> (charcoal, pastel, crayon, spray paint).', demo: ['Choose the brush pen', () => { selectGroup('pack2'); selectTool('p2brushpen'); }] }
   ] },
