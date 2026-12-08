@@ -4,6 +4,14 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.20: colour a character in a few clicks, parts that bend, trace a picture
+
+- 🎨 **Colour a whole character fast**: 🎨 Auto-flat puts a flat colour in every closed area of your line art, then goes straight to **Recolour part** — pick a colour and click an area to give it its real colour (on the Flats layer it changes just that colour area).
+- 🔴 **See the gap closing before you fill**: with the Fill tool's **Close gaps** on, the lines the fill will add to close gaps show in red on your drawing, so you know why it would leak or stop.
+- 🦴 **Parts that bend**: Separate part › ✂ New layer now links the new part to its old layer with a joint where they touch (**Bend at a joint**, on by default) — drag it with Bone: pose and it turns at the joint.
+- 🖊 **Stabiliser for each brush, remembered**: Off / Low / Mid / High buttons in Tool Property; each brush keeps its own value, also after restarting.
+- ✏️ **Trace image** (Layer menu): turns a picture into light-blue sketch lines on a draft layer, hides the picture and gives you an Ink layer on top.
+
 ## 3.19: lasso eraser, recolour a part, better liquify, and a bigger website
 
 - 🧽 **Lasso eraser** (Eraser group): draw a loop — everything inside it is erased at once.

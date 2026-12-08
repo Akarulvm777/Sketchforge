@@ -4,7 +4,7 @@
    the selection bar under it (p10sb) has ✂ New layer = sepSelection: the selected pixels are CUT from the layer and put
    on a new layer just above, at the same place (same keyframe transform, parent, pivot, opacity, blend, folder). Layer › "Move selection to new layer" does the same for any
    selection. One undo step (timelineOp; the source cel is replaced by an erased copy, never edited in place). */
-const SEP = { gap: 2, mode: 'ink' }; // mode 3.19: 'ink' = the piece you click; 'area' = the colour area between the lines (all layers)
+const SEP = { gap: 2, mode: 'ink', joint: true }; // joint (3.20): the new part follows the layer it came from and bends at the joint where they touch // mode 3.19: 'ink' = the piece you click; 'area' = the colour area between the lines (all layers)
 
 /* pure: connected ink around (sx, sy). alpha = Uint8 alpha per pixel. Connectivity uses pixels with alpha > thr,
    grown by `gap` px (so small gaps join); the part = every pixel with alpha > 0 inside the reached area.
@@ -62,6 +62,9 @@ function sepApply(maskCanvas, name) {
     nl = createLayer(name || 'Part'); nl.cels = new Map([[kc.k, part]]);
     for (const p of ['parent', 'px', 'py', 'opacity', 'blend', 'folder', 'clip']) if (l[p] !== undefined) nl[p] = l[p];
     insertLayerAt(nl, state.layers.indexOf(l) + 1); state.activeId = nl.id;
+    if (SEP.joint && typeof autoJoint === 'function' && !(l.parent && +l.parent === nl.id)) { // smart move: linked to its old layer, joint where they touch
+      bindAll(state.frame); setLayerParent(nl, l.id); const j = autoJoint(nl, l); if (j) setJointKeep(nl, j[0], j[1]); nl._sepJoint = true;
+    }
   });
   if (!ok) return false;
   bindAll(state.frame); refreshAll();
@@ -78,7 +81,9 @@ function sepSelection() {
   const l = activeLayer(); if (!sepLayerOk(l)) return;
   if (!sel.active) { toast('Select something first (or use the Separate part tool and click a part)'); return; }
   const nl = sepApply(sepSelMask(l), 'Part ' + (++sepCount));
-  if (nl) { if (typeof deselect === 'function') deselect(); toast('Moved to its own layer: "' + nl.name + '"'); }
+  if (nl) { if (typeof deselect === 'function') deselect();
+    if (nl._sepJoint && TOOLDEF.bonepose) { try { selectGroup('bone'); selectTool('bonepose'); } catch (e) { /* no palette */ } toast('"' + nl.name + '" is on its own layer and bends at the joint (orange dot): drag it to pose it. Bone tool: drag the dot to move the joint.', 6000); }
+    else toast('Moved to its own layer: "' + nl.name + '"'); }
 }
 function sepClick(o) {
   const l = activeLayer(); if (!sepLayerOk(l)) return;
@@ -112,7 +117,7 @@ function sepAreaClick(o) {
   combineSel(g => { for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(m, dx, dy); }, o.shift ? 'add' : o.alt ? 'subtract' : 'replace');
 }
 function installSepPart() {
-  SEP.mode = prefs.get('seppart.mode', 'ink') === 'area' ? 'area' : 'ink';
+  SEP.mode = prefs.get('seppart.mode', 'ink') === 'area' ? 'area' : 'ink'; SEP.joint = prefs.get('seppart.joint', '1') !== '0';
   SEP.gap = +prefs.get('seppart.gap', 2) || 0;
   TOOLDEF.seppart = { name: 'Separate part', kind: 'dragdraw', icon: 'selwand', ddDown: () => {}, ddEnd: sepClick,
     props: body => {
@@ -121,6 +126,8 @@ function installSepPart() {
       seg(body, [['ink', 'The piece I click'], ['area', 'Area between lines']], SEP.mode, v => { SEP.mode = v; prefs.set('seppart.mode', v); refreshProps(); });
       if (SEP.mode === 'area') hint(body, 'Area: click inside a shape closed by lines (all layers count). Use it to take a colour area off your colour layer.');
       slider(body, 'Jump gaps', 0, 10, 1, SEP.gap, v => v ? v + 'px' : 'off', v => { SEP.gap = v; prefs.set('seppart.gap', v); });
+      const jc = document.createElement('label'); jc.className = 'check'; jc.innerHTML = `<input type="checkbox" ${SEP.joint ? 'checked' : ''}> Bend at a joint (the new part follows its old layer)`;
+      jc.querySelector('input').onchange = e => { SEP.joint = e.target.checked; prefs.set('seppart.joint', SEP.joint ? '1' : '0'); }; body.appendChild(jc);
       btns(body, [['✂ Move selection to new layer', sepSelection]]);
     } };
   if (!settings.seppart) settings.seppart = {};

@@ -150,7 +150,7 @@ async function buildDocObject(src, opts = {}) {
     frameCount: st.frameCount, fps: st.fps, loop: st.loop, mode: st.mode, projectType: st.projectType || undefined, dpi: st.dpi || undefined, pixelArt: st.pixelArt || undefined, pixelTile: st.pixelTile || undefined, pixelTags: st.pixelTags && st.pixelTags.length ? st.pixelTags : undefined, tileSheet: st.tileSheet || undefined, camera: st.camera && st.camera.keys && st.camera.keys.length ? st.camera : undefined,
     layerCounter: src.lc,
     layers: st.layers.map(l => ({
-      name: l.name, visible: l.visible, opacity: l.opacity, blend: l.blend, locked: l.locked, paper: l.paper, px: l.px, py: l.py, clip: l.clip, alock: l.alock, ref: l.ref, draft: l.draft,
+      name: l.name, visible: l.visible, opacity: l.opacity, blend: l.blend, locked: l.locked, paper: l.paper, px: l.px, py: l.py, clip: l.clip, alock: l.alock, ref: l.ref, draft: l.draft, flats: l.flats || undefined,
       paperTex: l.paperTex || null, active: l.id === st.activeId,
       parent: l.parent ? st.layers.findIndex(x => x.id === l.parent) : -1,
       tag: l.tag || null, folder: l.folder ? folderList.indexOf(l.folder) : -1,
@@ -230,7 +230,7 @@ async function openDocumentFile(file) {
       if (!l.cels.size) l.cels.set(0, makeCel(false));
       if (ld.faceParts) l.faceParts = ld.faceParts;
       if (ld.phys) l.phys = ld.phys; if (ld.mainPart) l.mainPart = true; if (ld.textLayer) l.textLayer = true; if (ld.adjust) { l.adjust = ld.adjust; l.blend = 'adjust'; } if (ld.fx) l.fx = ld.fx; if (ld.vector) { l.vector = true; for (const c of l.cels.values()) if (!c._vec) c._vec = []; } if (ld.chain) l.chain = ld.chain;
-      Object.assign(l, { visible: ld.visible !== false, opacity: ld.opacity ?? 1, blend: ld.blend || 'normal', locked: !!ld.locked, paper: !!ld.paper, px: ld.px ?? null, py: ld.py ?? null, clip: !!ld.clip, alock: !!ld.alock, ref: !!ld.ref, draft: !!ld.draft });
+      Object.assign(l, { visible: ld.visible !== false, opacity: ld.opacity ?? 1, blend: ld.blend || 'normal', locked: !!ld.locked, paper: !!ld.paper, px: ld.px ?? null, py: ld.py ?? null, clip: !!ld.clip, alock: !!ld.alock, ref: !!ld.ref, draft: !!ld.draft }); if (ld.flats) l.flats = true;
       if (ld.mask) {
         const m = newMaskLayer(); m.cels = new Map();
         for (const cd of ld.mask.cels) { const c = makeCel(cd.ink); if (cd.data) c.getContext('2d').drawImage(await loadImage(cd.data), 0, 0); m.cels.set(cd.k, c); }

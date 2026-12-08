@@ -1434,3 +1434,8 @@ body.pixel-doc #stage canvas { image-rendering: pixelated; }
 #pxTagDlg .pxtagadd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 #pxTagDlg .pxtagadd input { width: 70px; } #pxTagDlg #pxTagName { width: 110px; }
 #tilePick { top: 160px; } #tilePick .tilepickcv { display: block; margin: 8px auto; max-width: 250px; image-rendering: pixelated; cursor: pointer; }
+
+/* 3.20: stabiliser quick buttons */
+.stabq { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 2px 0 6px; }
+.stabq button { padding: 2px 8px; font-size: 11px; }
+.stabq button.on { background: var(--accent, #c8814a); color: #fff; }

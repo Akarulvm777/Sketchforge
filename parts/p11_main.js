@@ -306,7 +306,7 @@ function init() {
   // Modules start in this order: a later module may hook or wrap what an earlier one built (see p00b_core).
   // Each starts on its own: one that fails is logged (window.__sfStartErrors) and the others still start.
   const STARTUP = [
-    loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installBrushPack, installBrushPack2, installPixel, installPixel2, installSepPart, installLassoPlus, installGpuMix, installAddonUI, installCustomP,       // core
+    loadBuiltinPens, loadCustomP, applyIcons, installCsFeatures, installBrushPack, installBrushPack2, installPixel, installPixel2, installSepPart, installLassoPlus, installAssist, installGpuMix, installAddonUI, installCustomP,       // core
     installMultiDoc, installSession, installAutoSave, installMobile, installTouchBar, installWelcome, installTutorials, installUpdater, // documents, start
     installCloud, installBackup, buildMenus,
     installWorkspace, installMasks, installPro, installPersp, installRulers2, installText, installTextLayers, installAdjust, installSelTransform, installLayerFx, installRefWin, installHistoryPanel, installKeys, installComicExport, installSticker, installCamera, installTexPlus, installTexDepth, installBufTiles, installFilters, installSmartFill, installVector, // drawing

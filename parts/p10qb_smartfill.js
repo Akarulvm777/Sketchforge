@@ -98,13 +98,15 @@ function autoFlat() {
     for (let i = 0, j = 0; i < labels.length; i++, j += 4) { const k = labels[i]; if (!k) continue; const col = cols[k] || (cols[k] = hexToRgb(flatColour(k))); D[j] = col[0]; D[j + 1] = col[1]; D[j + 2] = col[2]; D[j + 3] = 255; }
     g.putImageData(im, 0, 0); c._sv = 1;
     timelineOp(() => {
-      const l = createLayer('Flats'); l.cels = new Map([[state.frame, c]]);
+      const l = createLayer('Flats'); l.cels = new Map([[state.frame, c]]); l.flats = true;
       const at = Math.max(1, state.layers.indexOf(lineL)); // under the lines (above the paper)
       insertLayerAt(l, at); state.activeId = l.id;
     });
     refreshAll();
     const used = cols.filter(Boolean).length;
-    toast(`Auto-flat: ${used} areas, each with its own colour, on the "Flats" layer under your lines. Fill over them with your real colours (Fill: this layer).`, 6000);
+    // 3.20: straight into recolouring — click an area to give it its real colour (Recolour part, same-colour areas)
+    if (TOOLDEF.fillpart) { try { selectGroup('fill'); selectTool('fillpart'); } catch (e) { /* no palette */ } }
+    toast(`Auto-flat: ${used} areas on the "Flats" layer under your lines. Now pick a colour and click an area to give it its real colour.`, 6000);
   }, 30);
 }
 function installSmartFill() {
