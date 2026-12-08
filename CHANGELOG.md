@@ -6,7 +6,8 @@ website and the GitHub release notes are made from this file (see `build.py`, `t
 
 ## 3.18: a symmetry line you can move, and separate a part onto its own layer
 
-- ✂ **Separate part** (Auto select group): click a piece of your drawing — an arm, a hat, an eye — and it is cut from the layer and put on its own new layer, at the same place (not a copy). Small gaps can be jumped. With a selection: **Layer › Move selection to new layer** (Ctrl+Shift+X). One undo puts it back.
+- ✂ **Separate part** (Auto select group): click a piece of your drawing — an arm, a hat, an eye — to select it (Shift+click adds more pieces). The bar under the selection has **✂ New layer**: the piece is cut from the layer and put on its own new layer, at the same place (not a copy). Works with any selection, also Ctrl+Shift+X.
+- The selection bar now sits just under what you selected, instead of at the bottom of the screen.
 
 - 🪞 **Move the symmetry line anywhere**: drag the round dot on the pink line to put it wherever you want (not only the page centre — it still snaps there), and drag the diamond to turn it (Shift = 15° steps). Works with mirror, 4-way, radial and kaleidoscope.
 - 👻 **The line hides by itself** when you are not using it, so you only see your drawing. It comes back when you open Symmetry ▾, move the mouse near it or pick the Symmetry ruler. Symmetry ▾ › **Always show the line** keeps it on screen.

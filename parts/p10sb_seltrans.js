@@ -178,9 +178,10 @@ function selBarRender() {
     const B = (a, label, title, on) => `<button type="button" data-a="${a}" title="${title}"${on ? ' class="on"' : ''}>${label}</button>`;
     bar.innerHTML = SELX.on
       ? B('free', '⤢ Scale / rotate', 'Corners scale, the round handle rotates, inside moves', SELX.mode === 'free') + B('distort', '◇ Distort', 'Move each corner on its own', SELX.mode === 'distort') + B('keep', '🔒 Keep shape', 'Corners keep the proportions (or hold Shift)', SELX.keep) + B('fliph', '⇋', 'Flip left ↔ right') + B('flipv', '⇵', 'Flip up ↕ down') + B('cancel', '✕ Cancel', 'Cancel (Esc)') + B('apply', '✓ Apply', 'Apply (Enter)', true)
-      : B('transform', '⤢ Transform', 'Scale, rotate or distort the selected part') + B('deselect', '⬚ Deselect', 'Drop the selection (Ctrl+D)') + B('invert', '◩ Invert', 'Select everything else') + B('copy', '⧉ Copy', 'Copy (Ctrl+C)') + B('cut', '✂ Cut', 'Cut (Ctrl+X)') + B('fill', '🪣 Fill', 'Fill with the colour');
+      : B('seplayer', '✂ New layer', 'Move the selected part to its own new layer (Ctrl+Shift+X)', true) + B('transform', '⤢ Transform', 'Scale, rotate or distort the selected part') + B('deselect', '⬚ Deselect', 'Drop the selection (Ctrl+D)') + B('invert', '◩ Invert', 'Select everything else') + B('copy', '⧉ Copy', 'Copy (Ctrl+C)') + B('cut', '✂ Cut', 'Cut (Ctrl+X)') + B('fill', '🪣 Fill', 'Fill with the colour');
     bar.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a;
+      if (a === 'seplayer') { if (typeof sepSelection === 'function') sepSelection(); return; }
       if (a === 'transform') selxStart(); else if (a === 'deselect') deselect(); else if (a === 'invert') invertSel(); else if (a === 'copy') copySelection(false); else if (a === 'cut') copySelection(true); else if (a === 'fill') fillSelection();
       else if (a === 'free' || a === 'distort') { if (a === 'free' && SELX.mode === 'distort' && !quadIsAffine(SELX.q)) toast('Distorted: corners stay free until you apply'); SELX.mode = a; }
       else if (a === 'keep') SELX.keep = !SELX.keep; else if (a === 'fliph') selxFlip(true); else if (a === 'flipv') selxFlip(false);
@@ -189,6 +190,22 @@ function selBarRender() {
     });
   }
   bar.hidden = false;
+  selBarPlace(bar);
+}
+/* the bar sits just under the selection (above it if there is no room below); during a transform it stays at the bottom */
+function selBarPlace(bar) {
+  const b = !SELX.on && sel.active && sel.bb;
+  if (!b) { bar.classList.remove('under'); bar.style.left = bar.style.top = ''; return; }
+  const pts = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(p => docToScreen(p[0], p[1]));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), r = vpRect(), bw = bar.offsetWidth || 300, bh = bar.offsetHeight || 40;
+  const p = selBarSpot(Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys), r.width, r.height, bw, bh);
+  bar.classList.add('under'); bar.style.left = p.x + 'px'; bar.style.top = p.y + 'px';
+}
+/* pure: top-left of a bw × bh bar centred under the box [x0..x1] × [y0..y1] (gap 10), above it if no room, inside W × H */
+function selBarSpot(x0, x1, y0, y1, W, H, bw, bh) {
+  const m = 8, x = Math.max(m, Math.min(W - bw - m, (x0 + x1) / 2 - bw / 2));
+  let y = y1 + 10; if (y + bh > H - m) y = y0 - 10 - bh; if (y < m) y = Math.max(m, Math.min(H - bh - m, y1 - bh - 10));
+  return { x, y };
 }
 function installSelTransform() {
   viewport.addEventListener('pointerdown', selxDown, true);

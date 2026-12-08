@@ -239,7 +239,9 @@ const TESTS = {
     const r0 = partMask(a, w, h, 2, 2, 0); if (!r0 || r0.n !== 16 || r0.box.w !== 4) return 'no gap jumping: only the clicked square ' + (r0 && r0.n);
     const r2 = partMask(a, w, h, 2, 2, 2); if (!r2 || r2.n !== 16 + 4 + 1 || r2.mask[6 * w + 15]) return 'gap 2 joins the near square and the faint pixel, not the far one ' + (r2 && r2.n);
     const near = partMask(a, w, h, 12, 6, 0, 16, 3); if (!near || near.box.x !== 14) return 'click near a part picks it';
-    return partMask(a, w, h, 10, 0, 0, 16, 2) === null || 'empty paper = nothing';
+    if (partMask(a, w, h, 10, 0, 0, 16, 2) !== null) return 'empty paper = nothing';
+    const u = selBarSpot(100, 200, 50, 150, 800, 600, 300, 40); if (u.y !== 160 || u.x !== 0 + 8 + 0 && u.x !== 8) return 'bar under the box, kept inside ' + JSON.stringify(u);
+    const t = selBarSpot(300, 400, 300, 590, 800, 600, 200, 40); return t.y === 250 || 'no room below: above the box ' + JSON.stringify(t);
   },
   'colour harmony (harmonyColors)': () => {
     for (const [k] of HARMONY_RULES) { const c = harmonyColors('#cc3322', k); if (c.length !== 5 || c[0] !== '#cc3322' || !c.every(x => /^#[0-9a-f]{6}$/.test(x))) return k + ': ' + c; }
