@@ -45,6 +45,22 @@ const path = require('path');
   console.log('     auto-flat on an A4 page: ' + Math.round(ms) + ' ms');
   check('auto-flat on an A4 page takes a few seconds at most', ms < 8000);
   await pg.screenshot({ path: path.join(out, 'smartfill.png') });
+  // 3.20.1: a layer moved with the Move tool fills inside its lines (the colour used to land shifted by the move); undo is exact
+  const mv = await pg.evaluate(() => window.__sketchforge.scope(`(() => {
+    newDocument(600, 400, 1, 12, false, 'MovedFill'); const t = acquireCel(activeLayer()), g = t.ctx;
+    g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.ellipse(300, 200, 120, 80, 0, 0, 7); g.stroke(); releaseCel(t); activeLayer().cels.get(0)._ink = true;
+    const l = activeLayer(), c = ensureKeyHere(l); ensureXf(c).x = 40; ensureXf(c).y = 20; refreshStage();
+    selectTool('fill'); setColor('#e04040');
+    const cel = () => l.cels.get(keyAt(l, state.frame)), px = (x, y) => Array.from(cel().getContext('2d').getImageData(x, y, 1, 1).data);
+    const before = cel().getContext('2d').getImageData(0, 0, 600, 400).data.join();
+    floodFill(340, 220);
+    const inside = px(192, 200), outside = px(440, 200); // inside the left edge, just right of the ellipse (the old fill was shifted 40 px right)
+    CMD.undo(); const back = cel().getContext('2d').getImageData(0, 0, 600, 400).data.join() === before;
+    return { inside, outside, back };
+  })()`));
+  console.log('     ' + JSON.stringify(mv));
+  check('a moved layer is filled inside its own lines', mv.inside[0] === 224 && mv.inside[3] === 255 && mv.outside[3] === 0);
+  check('…and one undo takes the fill away exactly', mv.back);
   console.log(errors.length ? errors : 'no errors', ok.every(Boolean) && !errors.length ? 'PASS' : 'FAIL');
   await done(); process.exit(ok.every(Boolean) && !errors.length ? 0 : 1);
 })();

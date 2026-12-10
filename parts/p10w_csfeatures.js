@@ -669,7 +669,9 @@ function lassoFill(pts, mode) {
   og.globalCompositeOperation = 'destination-in';
   og.drawImage(poly, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
   if (mode === 'fillenclose') {
-    const src = state.fillAll ? compositeFrame(state.frame) : layer.canvas;
+    let src = state.fillAll ? compositeFrame(state.frame) : layer.canvas;
+    // a moved / turned layer: look at what you see in the layer's own pixels (3.20.1)
+    if (state.fillAll && !lm.ident) { const inv = invMat(lm.fwd), c = makeCanvas(state.w, state.h), cg = c.getContext('2d'); if (inv) { cg.setTransform(...inv); cg.drawImage(src, 0, 0); } src = c; }
     const sd = src.getContext('2d').getImageData(b.x, b.y, b.w, b.h).data;
     const oi = og.getImageData(0, 0, b.w, b.h), od = oi.data;
     for (let i = 0; i < od.length; i += 4) {
