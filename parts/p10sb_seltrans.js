@@ -10,7 +10,7 @@
      triangles (quadWarp: bilinear inside the quad).
    - After a selection was moved or transformed, choosing a drawing tool drops it (selectTool wrapped; one undo step),
      so the whole page can be drawn on again. */
-const SELX = { on: false, mode: 'free', keep: false, q: null, q0: null, drag: null, base: null, flt: null, mflt: null, b: null, t: null, before: null, selBefore: null, prevBox: null };
+const SELX = { last: null, on: false, mode: 'free', keep: false, q: null, q0: null, drag: null, base: null, flt: null, mflt: null, b: null, t: null, before: null, selBefore: null, prevBox: null };
 /* pure: the point (u, v) ∈ [0, 1]² of quad q (bilinear) */
 function quadPoint(q, u, v) {
   const [a, b, c, d] = q;
@@ -46,19 +46,44 @@ function quadScaleEdge(q, e, x, y) {
   out[e] = [d[0] + n[0] * s, d[1] + n[1] * s]; out[(e + 1) % 4] = [c[0] + (b[0] - c[0]) * s, c[1] + (b[1] - c[1]) * s];
   return out;
 }
+/* pure: the affine matrix [a, b, c, d, e, f] that draws an sw × sh image onto parallelogram q */
+const quadMat = (q, sw, sh) => [(q[1][0] - q[0][0]) / sw, (q[1][1] - q[0][1]) / sw, (q[3][0] - q[0][0]) / sh, (q[3][1] - q[0][1]) / sh, q[0][0], q[0][1]];
+/* pure (3.20.1): a move, a flip or a quarter turn lands whole pixels on whole pixels: the matrix with the offset rounded
+   (draw it without smoothing, so nothing blurs); null for a real scale / rotation */
+function quadCrisp(m, eps = 1e-3) {
+  const lin = m.slice(0, 4);
+  if (!lin.every(v => Math.abs(v - Math.round(v)) < eps && Math.abs(Math.round(v)) <= 1)) return null;
+  const r = lin.map(Math.round); if (Math.abs(r[0] * r[3] - r[1] * r[2]) !== 1) return null;
+  return [...r, Math.round(m[4]), Math.round(m[5])];
+}
+/* pure: how many times to halve an image before drawing it at scale k (< 0.5 = shrink a lot: halving first keeps
+   detail; one big bilinear step drops pixels, mostly on Safari) */
+const quadHalvings = k => k >= 0.5 ? 0 : Math.min(8, Math.floor(Math.log2(0.5 / Math.max(k, 1e-6))) + 1);
+function quadReduced(src, n) {
+  if (!n) return src;
+  const key = '_half' + n; if (src[key]) return src[key];
+  let cur = src;
+  for (let i = 0; i < n; i++) { const h = makeCanvas(Math.max(1, Math.ceil(cur.width / 2)), Math.max(1, Math.ceil(cur.height / 2))), hg = h.getContext('2d'); hg.imageSmoothingQuality = 'high'; hg.drawImage(cur, 0, 0, h.width, h.height); cur = h; }
+  return (src[key] = cur);
+}
 /* draw image src (its rectangle sw × sh) into the quad q on g */
 function quadWarp(g, src, q, sw, sh) {
   if (quadIsAffine(q)) {
-    const [a, b, , d] = q;
-    g.save(); g.setTransform((b[0] - a[0]) / sw, (b[1] - a[1]) / sw, (d[0] - a[0]) / sh, (d[1] - a[1]) / sh, a[0], a[1]);
-    g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0); g.restore(); return;
+    const m = quadMat(q, sw, sh), crisp = quadCrisp(m);
+    g.save();
+    if (crisp) { g.setTransform(...crisp); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); g.restore(); return; }
+    const k = Math.min(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])), n = quadHalvings(k), r = quadReduced(src, n);
+    g.setTransform(m[0] * sw / r.width, m[1] * sw / r.width, m[2] * sh / r.height, m[3] * sh / r.height, m[4], m[5]);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(r, 0, 0); g.restore(); return;
   }
-  const N = 16;
+  const N = Math.max(16, Math.min(32, Math.ceil(Math.max(sw, sh) / 48)));
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const u0 = i / N, u1 = (i + 1) / N, v0 = j / N, v1 = (j + 1) / N;
     const P = (u, v) => [u * sw, v * sh, ...quadPoint(q, u, v)];
     quadTri(g, src, P(u0, v0), P(u1, v0), P(u1, v1)); quadTri(g, src, P(u0, v0), P(u1, v1), P(u0, v1));
   }
+  g.restore();
 }
 function quadTri(g, src, a, b, c) {
   const [sx0, sy0, dx0, dy0] = a, [sx1, sy1, dx1, dy1] = b, [sx2, sy2, dx2, dy2] = c;
@@ -80,6 +105,15 @@ function selxStart() {
   const layer = canPaint(); if (!layer) return;
   const lm = localMapper(layer);
   if (!lm.ident) { toast('This layer is moved or rotated: transform it with the Move tool instead'); return; }
+  const L = SELX.last, cur = layer.cels && layer.cels.get(keyAt(layer, state.frame));
+  const again = L && cur === L.cel && cur._sv === L.sv && sel._floated && sel.bb && JSON.stringify(sel.bb) === L.bb;
+  SELX.last = null;
+  if (again) {
+    // transform again right after Apply: start from the original pixels, not the already resampled ones
+    const t = acquireCel(layer), q = L.q.map(p => p.slice());
+    Object.assign(SELX, { on: true, t, b: L.b, flt: L.flt, mflt: L.mflt, base: L.base, q, q0: L.q0, drag: null, prevBox: quadBox(q), before: crop(t.cel, { x: 0, y: 0, w: t.cel.width, h: t.cel.height }), selBefore: selSnapshot() });
+    selxRender(); selBarRender(); drawOverlay(); return;
+  }
   const t = acquireCel(layer), b = { ...sel.bb };
   const flt = makeCanvas(b.w, b.h), fg = flt.getContext('2d');
   fg.drawImage(t.cel, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
@@ -119,6 +153,7 @@ function selxEnd(apply) {
     t.cel._ink = true;
     pushHistory({ frame: ce.frame, bytes: ce.bytes, undo() { ce.undo(); selRestore(selBefore); }, redo() { ce.redo(); selRestore(selAfter); } });
     startAnts(); afterEdit();
+    SELX.last = { cel: t.cel, sv: t.cel._sv, bb: JSON.stringify(sel.bb), b: S.b, flt: S.flt, mflt: S.mflt, base: S.base, q: S.q.map(p => p.slice()), q0: S.q0 };
   }
   SELX.base = SELX.flt = SELX.mflt = SELX.before = SELX.t = null;
   selBarRender(); drawOverlay(); refreshStage();
@@ -153,7 +188,7 @@ function selxMove(e) {
   const D = SELX.drag; if (!SELX.on || !D || e.pointerId !== D.id) return;
   e.preventDefault(); e.stopImmediatePropagation();
   const d = toDoc(e), dx = d.x - D.x0, dy = d.y - D.y0, keep = SELX.keep || e.shiftKey;
-  if (D.k === 'move') SELX.q = D.q.map(([x, y]) => [x + dx, y + dy]);
+  if (D.k === 'move') { const rx = Math.round(dx), ry = Math.round(dy); SELX.q = D.q.map(([x, y]) => [x + rx, y + ry]); }
   else if (D.k === 'rot') { let a = Math.atan2(d.y - D.c[1], d.x - D.c[0]) - D.a0; if (e.shiftKey) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12); SELX.q = quadRotate(D.q, a, D.c[0], D.c[1]); }
   else if (D.k === 'corner' && SELX.mode === 'distort') { SELX.q = D.q.map(p => p.slice()); SELX.q[D.i] = [D.q[D.i][0] + dx, D.q[D.i][1] + dy]; }
   else if (D.k === 'corner') SELX.q = quadScaleCorner(D.q, D.i, D.q[D.i][0] + dx, D.q[D.i][1] + dy, keep);
@@ -237,8 +272,8 @@ function installSelTransform() {
     if (sel.active && sel._floated && TOOLDEF[id] && ['brush', 'shape', 'fill', 'gradient'].includes(kindOf(id))) { deselect(); toast('Selection dropped: you can draw anywhere again'); }
     return st0.apply(this, arguments);
   };
-  const ds0 = deselect; deselect = function () { if (SELX.on) selxEnd(true); sel._floated = false; const out = ds0.apply(this, arguments); selBarRender(); return out; };
-  const cs0 = combineSel; combineSel = function () { if (SELX.on) selxEnd(true); sel._floated = false; const out = cs0.apply(this, arguments); selBarRender(); return out; };
+  const ds0 = deselect; deselect = function () { if (SELX.on) selxEnd(true); sel._floated = false; SELX.last = null; const out = ds0.apply(this, arguments); selBarRender(); return out; };
+  const cs0 = combineSel; combineSel = function () { if (SELX.on) selxEnd(true); sel._floated = false; SELX.last = null; const out = cs0.apply(this, arguments); selBarRender(); return out; };
   // moving the selected pixels with the Move tool also makes it "floated"
   const pu0 = pixelMoveUp; pixelMoveUp = function (a) { const out = pu0.apply(this, arguments); if (a && (a.dx || a.dy)) sel._floated = true; return out; };
   const gf0 = gotoFrame; gotoFrame = function () { if (SELX.on) selxEnd(true); return gf0.apply(this, arguments); };

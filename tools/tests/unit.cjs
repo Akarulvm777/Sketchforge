@@ -131,6 +131,14 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'sharp moves / flips (quadMat, quadCrisp, quadHalvings)': () => {
+    const q = [[3.4, 7.6], [13.4, 7.6], [13.4, 17.6], [3.4, 17.6]], m = quadMat(q, 10, 10);
+    if (JSON.stringify(quadCrisp(m)) !== '[1,0,0,1,3,8]') return 'move ' + JSON.stringify(quadCrisp(m));
+    const f = quadCrisp(quadMat([[10, 0], [0, 0], [0, 10], [10, 10]], 10, 10)); if (JSON.stringify(f) !== '[-1,0,0,1,10,0]') return 'flip ' + JSON.stringify(f);
+    const t = quadCrisp(quadMat(quadRotate([[0, 0], [10, 0], [10, 10], [0, 10]], Math.PI / 2, 5, 5), 10, 10)); if (!t || t[0] !== 0 || t[1] !== 1) return 'quarter ' + JSON.stringify(t);
+    if (quadCrisp(quadMat([[0, 0], [20, 0], [20, 20], [0, 20]], 10, 10)) || quadCrisp(quadMat(quadRotate(q, 0.3, 5, 5), 10, 10))) return 'scale / rotate must not snap';
+    return quadHalvings(1) === 0 && quadHalvings(0.5) === 0 && quadHalvings(0.4) === 1 && quadHalvings(0.2) === 2 && quadHalvings(0.1) === 3 || 'halvings';
+  },
   'animated stickers (zlibStore, pngRows, apngBuild, webpChunks, webpAnimBuild)': () => {
     const raw = new Uint8Array(70000).map((_, i) => i & 255), z = zlibStore(raw);
     if (z[0] !== 0x78 || z.length !== 2 + raw.length + 2 * 5 + 4 || z[2] !== 0 || z[2 + 5 + 65535] !== 1) return 'stored blocks';
