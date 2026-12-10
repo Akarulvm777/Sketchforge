@@ -113,6 +113,8 @@ function moveMove(e) {
     if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
     [dx, dy] = toParentSpace(a.layer, dx, dy);
     a.x.x = a.x0 + dx; a.x.y = a.y0 + dy;
+    // a layer that is only moved (not scaled / turned) lands on whole pixels, so it stays sharp (3.20.1)
+    if (!a.layer.parent && a.x.sx === 1 && a.x.sy === 1 && !(a.x.rot % 360)) { a.x.x = Math.round(a.x.x); a.x.y = Math.round(a.x.y); }
   } else if (a.mode === 'rot') {
     let da = (Math.atan2(Y - a.pv[1], X - a.pv[0]) - a.a0) / DEG * (view.flip ? -1 : 1);
     let rot = a.rot0 + da;

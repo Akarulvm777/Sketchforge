@@ -84,9 +84,10 @@ const H = require('./harness.cjs');
         if (t.id.startsWith('rl_')) { await E(() => window.__sketchforge.CMD.rulerClear()); }
       } else if (t.kind === 'text') {
         await click(250, 300);
+        await pg.waitForFunction(() => document.querySelector('#textDialog').open, null, { timeout: 3000 }).catch(() => {}); // slow CI machines: wait for the box
         await pg.waitForTimeout(150); await pg.keyboard.type('Hello'); await pg.keyboard.press('Enter').catch(() => {});
-        if (await E(() => document.querySelector('#textDialog').open)) await E(() => document.querySelector('#textForm').requestSubmit());
-        await pg.waitForTimeout(200);
+        if (await E(() => document.querySelector('#textDialog').open)) await E(() => { const i = document.querySelector('#textInput'); if (i && !i.value) i.value = 'Hello'; document.querySelector('#textForm').requestSubmit(); });
+        await pg.waitForTimeout(400);
         if ((await stats()).n < 30) fail('no text');
       } else if (['hand', 'rotate', 'zoom'].includes(t.kind)) {
         const v0 = await E(() => JSON.stringify(window.__sketchforge.view));

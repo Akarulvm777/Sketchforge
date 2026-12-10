@@ -60,6 +60,30 @@ const path = require('path');
   check('…and the pen then drops the selection', !(await S('sel.active')));
   const bar2 = await pg.evaluate(() => { const b = document.querySelector('#selBar'); return !b || b.hidden; });
   check('bar hidden without a selection', bar2);
+  // 3.20.1: moves stay sharp (whole pixels), transforming twice starts from the original pixels (no blur build-up)
+  const sharp = await S(`(() => {
+    newDocument(400, 300, 1, 12, false, 'Sharp'); CMD.layerAdd(); const t = acquireCel(activeLayer()), g = t.ctx;
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { g.fillStyle = (x + y) % 2 ? '#123456' : '#fedcba'; g.fillRect(100 + x, 100 + y, 1, 1); }
+    releaseCel(t); activeLayer().cels.get(0)._ink = true; refreshStage();
+    const cel = () => activeLayer().cels.get(keyAt(activeLayer(), state.frame));
+    const orig = cel().getContext('2d').getImageData(100, 100, 40, 40).data;
+    const same = (x, y) => { const d = cel().getContext('2d').getImageData(x, y, 40, 40).data; for (let i = 0; i < d.length; i++) if (d[i] !== orig[i]) return false; return true; };
+    combineSel(m => { m.fillStyle = '#000'; m.fillRect(100, 100, 40, 40); }, 'replace');
+    selxStart(); SELX.q = SELX.q.map(([x, y]) => [x + 30.4, y + 19.6]); selxRender(); selxEnd(true);
+    const moved = same(130, 120);
+    // rotate 30°, apply, transform again, rotate back, apply: the original pixels come back
+    selxStart(); const c = quadCenter(SELX.q); SELX.q = quadRotate(SELX.q, Math.PI / 6, c[0], c[1]); selxRender(); selxEnd(true);
+    selxStart(); const reused = SELX.flt && SELX.b.x === 100; SELX.q = quadRotate(SELX.q, -Math.PI / 6, c[0], c[1]); selxRender(); selxEnd(true); // reused = still the first, untouched pixels
+    return { moved, reused, back: same(130, 120) };
+  })()`);
+  console.log('     ' + JSON.stringify(sharp));
+  check('a moved selection keeps every pixel exactly (no blur)', sharp.moved);
+  check('rotate, apply, rotate back: same pixels as before (no blur build-up)', sharp.reused && sharp.back);
+  // the Move tool lands a moved layer on whole pixels
+  await S("(() => { deselect(); selectTool('move'); })()");
+  await drag(120, 120, 163.3, 141.7, 5);
+  const xf = await S('(() => { const p = frameParams(activeLayer(), state.frame).p; return [p.x, p.y]; })()');
+  check('moving a layer with the Move tool lands on whole pixels ' + JSON.stringify(xf), xf[0] === Math.round(xf[0]) && xf[1] === Math.round(xf[1]) && xf[0] !== 0);
   check('unit: quad maths', await S(`(() => { const q = [[0,0],[10,0],[10,10],[0,10]]; const p = quadPoint(q, .5, .5); const s = quadScaleCorner(q, 2, 20, 20, false); const e = quadScaleEdge(q, 1, 30, 5); return p[0] === 5 && p[1] === 5 && quadIsAffine(q) && s[2][0] === 20 && s[0][0] === 0 && e[1][0] === 30 && e[2][0] === 30 && e[0][0] === 0 && !quadIsAffine([[0,0],[10,0],[20,20],[0,10]]); })()`));
   console.log(errors.length ? errors : 'no errors', ok.every(Boolean) && !errors.length ? 'PASS' : 'FAIL');
   await done();
