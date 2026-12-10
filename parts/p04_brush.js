@@ -984,6 +984,9 @@ function floodFill(px, py) {
   const srcCtx = fm === 'fillref' ? compositeFrame(state.frame, { onlyRef: true }).getContext('2d')
     : fm === 'fillone' ? t.ctx : (state.fillAll || fm === 'fill') ? compositeFrame(state.frame).getContext('2d') : t.ctx;
   const data = srcCtx.getImageData(0, 0, w, h).data;
+  // a moved / turned layer filled from what you see (all layers): find the area in page space, paint it through the
+  // layer's own matrix (3.20.1: the colour landed shifted by the layer's move)
+  if (!lm.ident && srcCtx !== t.ctx) return fillDocSpace(t, lm, data, w, h, Math.floor(px), Math.floor(py));
   const res = floodMask(data, w, h, sx, sy, state.fillTol);
   if (!res) { releaseCel(t); return; }
   const mask = res.mask;
@@ -1014,6 +1017,49 @@ function floodFill(px, py) {
     }
   }
 
+  paintFillMask(t, mask, bb, w);
+}
+/* grow a flood mask by state.fillGrow pixels; returns the new box */
+function growFillMask(mask, bb, w, h) {
+  for (let it = 0; it < state.fillGrow; it++) {
+    const x0 = Math.max(0, bb.x0 - 1), x1 = Math.min(w - 1, bb.x1 + 1), y0 = Math.max(0, bb.y0 - 1), y1 = Math.min(h - 1, bb.y1 + 1), add = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * w + x; if (mask[i]) continue;
+      if ((x > 0 && mask[i - 1]) || (x < w - 1 && mask[i + 1]) || (y > 0 && mask[i - w]) || (y < h - 1 && mask[i + w])) add.push(i);
+    }
+    for (const i of add) mask[i] = 1;
+    bb = { x0, y0, x1, y1 };
+  }
+  return bb;
+}
+function fillDocSpace(t, lm, data, w, h, sx, sy) {
+  if (sx < 0 || sy < 0 || sx >= w || sy >= h) { releaseCel(t); return; }
+  const res = floodMask(data, w, h, sx, sy, state.fillTol);
+  if (!res) { releaseCel(t); return; }
+  const mask = res.mask, bb = growFillMask(mask, res.bb, w, h);
+  const sd = sel.active ? sel.mask.getContext('2d').getImageData(0, 0, w, h).data : null;
+  // the area in page pixels, in the fill colour
+  const bw = bb.x1 - bb.x0 + 1, bh = bb.y1 - bb.y0 + 1, m = makeCanvas(bw, bh), mg = m.getContext('2d'), img = mg.createImageData(bw, bh), [fr, fg, fb] = hexToRgb(state.color);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    const i = (bb.y0 + y) * w + bb.x0 + x; if (!mask[i] || (sd && sd[i * 4 + 3] < 128)) continue;
+    const j = (y * bw + x) * 4; img.data[j] = fr; img.data[j + 1] = fg; img.data[j + 2] = fb; img.data[j + 3] = 255;
+  }
+  mg.putImageData(img, 0, 0);
+  // into the layer's own pixels
+  const inv = invMat(lm.fwd); if (!inv) { releaseCel(t); return; }
+  const cs = [[bb.x0, bb.y0], [bb.x1 + 1, bb.y0], [bb.x1 + 1, bb.y1 + 1], [bb.x0, bb.y1 + 1]].map(([x, y]) => applyMat(inv, x, y));
+  const xs = cs.map(p => p[0]), ys = cs.map(p => p[1]);
+  const b = clampBox(Math.floor(Math.min(...xs)) - 1, Math.floor(Math.min(...ys)) - 1, Math.ceil(Math.max(...xs)) + 1, Math.ceil(Math.max(...ys)) + 1);
+  if (!b) { releaseCel(t); return; }
+  const before = crop(t.cel, b), g = t.ctx, M = [inv[0], inv[1], inv[2], inv[3], inv[0] * bb.x0 + inv[2] * bb.y0 + inv[4], inv[1] * bb.x0 + inv[3] * bb.y0 + inv[5]];
+  const whole = [0, 1, 2, 3].every(k => Math.abs(M[k] - Math.round(M[k])) < 1e-3);
+  g.save(); g.setTransform(M[0], M[1], M[2], M[3], whole ? Math.round(M[4]) : M[4], whole ? Math.round(M[5]) : M[5]); g.imageSmoothingEnabled = !whole; g.drawImage(m, 0, 0); g.restore();
+  t.cel._ink = true;
+  pushHistory(celEntry(t, b, before, crop(t.cel, b)));
+  addRecent(state.color);
+  afterEdit();
+}
+function paintFillMask(t, mask, bb, w) {
   const b = clampBox(bb.x0, bb.y0, bb.x1 + 1, bb.y1 + 1);
   if (!b) { releaseCel(t); return; }
   const before = crop(t.cel, b);

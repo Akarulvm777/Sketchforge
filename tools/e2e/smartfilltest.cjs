@@ -45,6 +45,35 @@ const path = require('path');
   console.log('     auto-flat on an A4 page: ' + Math.round(ms) + ' ms');
   check('auto-flat on an A4 page takes a few seconds at most', ms < 8000);
   await pg.screenshot({ path: path.join(out, 'smartfill.png') });
+  // 3.20.1: a layer moved with the Move tool fills inside its lines (the colour used to land shifted by the move); undo is exact
+  const mv = await pg.evaluate(() => window.__sketchforge.scope(`(() => {
+    newDocument(600, 400, 1, 12, false, 'MovedFill'); const t = acquireCel(activeLayer()), g = t.ctx;
+    g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.ellipse(300, 200, 120, 80, 0, 0, 7); g.stroke(); releaseCel(t); activeLayer().cels.get(0)._ink = true;
+    const l = activeLayer(), c = ensureKeyHere(l); ensureXf(c).x = 40; ensureXf(c).y = 20; refreshStage();
+    selectTool('fill'); setColor('#e04040');
+    const cel = () => l.cels.get(keyAt(l, state.frame)), px = (x, y) => Array.from(cel().getContext('2d').getImageData(x, y, 1, 1).data);
+    const before = cel().getContext('2d').getImageData(0, 0, 600, 400).data.join();
+    floodFill(340, 220);
+    const inside = px(192, 200), outside = px(440, 200); // inside the left edge, just right of the ellipse (the old fill was shifted 40 px right)
+    CMD.undo(); const back = cel().getContext('2d').getImageData(0, 0, 600, 400).data.join() === before;
+    return { inside, outside, back };
+  })()`));
+  console.log('     ' + JSON.stringify(mv));
+  check('a moved layer is filled inside its own lines', mv.inside[0] === 224 && mv.inside[3] === 255 && mv.outside[3] === 0);
+  check('…and one undo takes the fill away exactly', mv.back);
+  // 3.20.2: with a finger, the fill waits for the finger to lift: a two-finger tap (undo) takes the last fill away
+  // (before, its first finger filled again and the undo only removed that new fill); pixel tools too
+  const cdp = await pg.context().newCDPSession(pg);
+  const touch = async pts => { const tp = []; for (let i = 0; i < pts.length; i++) { tp.push({ x: pts[i][0], y: pts[i][1], radiusX: 5, radiusY: 5, force: 1, id: i + 1 }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: tp.slice() }); await pg.waitForTimeout(30); } await pg.waitForTimeout(60); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(500); };
+  const inkN = () => pg.evaluate(() => window.__sketchforge.scope(`(() => { const l = activeLayer(), c = l.cels.get(keyAt(l, state.frame)); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let a = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) a++; return a; })()`));
+  await pg.evaluate(() => window.__sketchforge.scope(`(() => { newDocument(800, 600, 1, 12, false, 'Touch'); state.fingerDraw = true; penCfg.penSeen = false; penCfg.twoTapUndo = true; const t = acquireCel(activeLayer()); t.ctx.strokeStyle = '#000'; t.ctx.lineWidth = 6; t.ctx.beginPath(); t.ctx.ellipse(400, 300, 150, 110, 0, 0, 7); t.ctx.stroke(); releaseCel(t); selectTool('fill'); setColor('#e04040'); })()`));
+  const tc = await pg.d2c(400, 300), n0 = await inkN();
+  await touch([tc]); const n1 = await inkN();
+  await touch([tc, [tc[0] + 80, tc[1]]]); const n2 = await inkN();
+  check('finger tap fills, two-finger tap undoes it ' + [n0, n1, n2], n1 > n0 * 3 && n2 === n0);
+  await pg.evaluate(() => window.__sketchforge.scope(`(() => { selectTool('pxpen'); setColor('#30a030'); })()`));
+  await touch([[tc[0] - 200, tc[1] - 200], [tc[0] + 80, tc[1]]]);
+  check('a two-finger tap with the pixel pen leaves no stray pixel', (await inkN()) === n0);
   console.log(errors.length ? errors : 'no errors', ok.every(Boolean) && !errors.length ? 'PASS' : 'FAIL');
   await done(); process.exit(ok.every(Boolean) && !errors.length ? 0 : 1);
 })();

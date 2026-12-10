@@ -241,6 +241,7 @@ function tutShow() {
   tutHost();
   let tries = 0;
   const place = () => {
+    if (!TUT.cur || TUT.steps[TUT.i] !== s) return; // the tutorial was closed / moved on while this step waited
     const el = tutFind(s.el), cpOpenNow = $('#cpDialog') && $('#cpDialog').open;
     if (!el && s.el && tries++ < 12 && TUT.steps[TUT.i] === s) { setTimeout(place, 80); return; } // a window opened by pre() may still be appearing
     tutHost();
