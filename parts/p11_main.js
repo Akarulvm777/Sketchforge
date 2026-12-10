@@ -1,6 +1,7 @@
 /* ---------- pointer input ---------- */
 const pointers = new Map();
 let pinch = null, spaceDown = false;
+let tapPending = null; // { id, run }: a finger tap with the fill / wand tool, run on pointerup (3.20.2)
 
 let _stPos = null;
 function statusPosAt(e) {
@@ -53,6 +54,8 @@ viewport.addEventListener('pointerdown', e => {
   if (touch) pointers.get(e.pointerId).t0 = tapT, pointers.get(e.pointerId).x0 = e.clientX, pointers.get(e.pointerId).y0 = e.clientY;
   if (pointers.size === 2) {
     if (stroke) endStroke(true);
+    tapPending = null; // a two-finger gesture: the first finger's fill / wand tap never happens
+    if (active && active.type === 'dd' && dd) { const o = dd; dd = null; if (o.def.ddCancel) o.def.ddCancel(o); }
     if (active && active.type !== 'pan') active = null;
     active = null;
     pinchStart();
@@ -69,6 +72,12 @@ viewport.addEventListener('pointerdown', e => {
     return;
   }
   const d = toDoc(e);
+  // a finger: fill / magic wand wait for the finger to lift, so the first finger of a two-finger tap (undo) or of a
+  // pinch does not fill (3.20.2: that new fill was what the two-finger undo took away, so the fill looked stuck)
+  if (touch && (k === 'fill' || (k === 'select' && TOOLDEF[state.tool].wand))) {
+    const run = k === 'fill' ? () => floodFill(d.x, d.y) : (m => () => wandSelect(d.x, d.y, m))(e.shiftKey ? 'add' : e.altKey ? 'subtract' : null);
+    tapPending = { id: e.pointerId, run }; return;
+  }
   switch (k) {
     case 'brush': case 'shape': beginStroke(e); break;
     case 'fill': floodFill(d.x, d.y); break;
@@ -144,6 +153,7 @@ function pointerEnd(e) {
   if (gone && gone.type === 'touch' && penCfg.twoTapUndo && e.type === 'pointerup' && pointers.size === 2 && pinch &&
       performance.now() - (gone.t0 || 0) < 280 && Math.hypot(e.clientX - gone.x0, e.clientY - gone.y0) < 10) { undo(); }
   pointers.delete(e.pointerId);
+  if (tapPending && tapPending.id === e.pointerId) { const t = tapPending; tapPending = null; if (e.type === 'pointerup' && !pinch) t.run(); return; }
   if (pinch) { if (pointers.size < 2) pinch = null; return; }
   if (stroke && e.pointerId === stroke.pointerId) { endStroke(e.type === 'pointercancel'); return; }
   const a = active;

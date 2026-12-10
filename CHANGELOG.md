@@ -6,6 +6,7 @@ website and the GitHub release notes are made from this file (see `build.py`, `t
 
 ## 3.20: colour a character in a few clicks, parts that bend, trace a picture
 
+- Fixed: on a touch screen, a two-finger tap could not undo a fill. Its first finger filled again, so the undo only took away that new fill. With a finger, the fill bucket and magic wand now act when you lift your finger, and pixel tools put back what the first finger drew.
 - Fixed: filling a layer that was moved with the Move tool put the colour in the wrong place (shifted by the move). The fill now lands inside the lines, and Enclose and fill works on moved layers too.
 - Fixed: moving or transforming a selected part no longer makes it blurry. A move or flip keeps every pixel sharp, big shrinks keep their detail, and transforming the same part again starts from the original pixels instead of blurring it more each time. Moving a layer with the Move tool also lands on whole pixels.
 - 🎨 **Colour a whole character fast**: 🎨 Auto-flat puts a flat colour in every closed area of your line art, then goes straight to **Recolour part** — pick a colour and click an area to give it its real colour (on the Flats layer it changes just that colour area).

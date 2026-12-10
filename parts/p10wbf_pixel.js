@@ -154,7 +154,9 @@ const PX_FREEHAND = {
       }
     }
   },
-  ddEnd() { pxCommit(); }
+  ddEnd() { pxCommit(); },
+  // a second finger landed (pinch / two-finger undo): put back what the first finger painted, no undo step
+  ddCancel() { const S = PXS; PXS = null; if (!S) return; S.t.ctx.save(); S.t.ctx.globalCompositeOperation = 'copy'; S.t.ctx.drawImage(S.base, 0, 0); S.t.ctx.restore(); S.t.cel._sv = (S.t.cel._sv || 0) + 1; S.t.cel._bb = undefined; releaseCel(S.t); refreshStage(); }
 };
 const pxShapePts = o => {
   const x0 = Math.floor(o.x0), y0 = Math.floor(o.y0); let x1 = Math.floor(o.x1), y1 = Math.floor(o.y1);
@@ -326,7 +328,7 @@ function installPixel() {
   Object.assign(TOOLDEF, {
     pxpen: T('Pixel pen', 'pen', PX_FREEHAND), pxeraser: T('Pixel eraser', 'eraser', PX_FREEHAND), pxdither: T('Dither pen', 'pen', PX_FREEHAND), pxshade: T('Shade pen (darker / lighter)', 'brush', PX_FREEHAND),
     pxline: T('Pixel line', 'line', PX_SHAPE), pxrect: T('Pixel rectangle', 'rect', PX_SHAPE), pxellipse: T('Pixel ellipse', 'oval', PX_SHAPE),
-    pxfill: T('Pixel fill', 'fill', { ddDown: pxFill })
+    pxfill: T('Pixel fill', 'fill', { ddEnd: pxFill }) // on release: a pinch / two-finger tap never fills
   });
   for (const id of ['pxpen', 'pxeraser', 'pxdither', 'pxshade', 'pxline', 'pxrect', 'pxellipse', 'pxfill']) if (!settings[id]) settings[id] = {};
   if (typeof TOOL_TIPS === 'object') Object.assign(TOOL_TIPS, {
