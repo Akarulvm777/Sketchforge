@@ -4,6 +4,14 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.22: export a selected part, quick sizes, layer panel tools
+
+- New: select a part of your drawing and press ⬇ Export on the bar under it (or Select › Export the selected part) to save only that part, cut out and see-through around it. Take it from the current layer or from everything you see.
+- New: Quick sizes in Export image. One tap sets Instagram post, Story / TikTok, X / Twitter post, YouTube thumbnail, phone wallpaper, sticker 512 px, emoji 128 px or A4 print at 300 dpi (PDF). Your picture fits inside, nothing is cut.
+- New: 🔍 Find a layer by name at the top of the Layer panel, and S / M / L to make the layer thumbnails smaller or bigger.
+- New: 🔒 on a folder locks or unlocks all its layers at once.
+- New: tick some layers and press ⤓ Merge (or Layer › Merge ticked layers) to join them into one layer, even when they are not next to each other. One undo brings them back.
+
 ## 3.21: export images in many file types, export one layer
 
 - New: File › 🖼 Export image. Save your picture as PNG, JPEG, WebP, AVIF, BMP, TIFF, GIF, ICO (icon), SVG, PDF or PSD. Choose a see-through (transparent) background, the paper colour or white, a size from 25 % to 400 %, and cut away empty edges. A preview shows the result first, and on phones and iPad a Share button sends it straight to other apps.

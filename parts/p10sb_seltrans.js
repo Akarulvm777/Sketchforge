@@ -213,11 +213,11 @@ function selBarRender() {
     const B = (a, label, title, on) => `<button type="button" data-a="${a}" title="${title}"${on ? ' class="on"' : ''}>${label}</button>`;
     bar.innerHTML = SELX.on
       ? B('free', '⤢ Scale / rotate', 'Corners scale, the round handle rotates, inside moves', SELX.mode === 'free') + B('distort', '◇ Distort', 'Move each corner on its own', SELX.mode === 'distort') + B('keep', '🔒 Keep shape', 'Corners keep the proportions (or hold Shift)', SELX.keep) + B('fliph', '⇋', 'Flip left ↔ right') + B('flipv', '⇵', 'Flip up ↕ down') + B('cancel', '✕ Cancel', 'Cancel (Esc)') + B('apply', '✓ Apply', 'Apply (Enter)', true)
-      : B('seplayer', '✂ New layer', 'Move the selected part to its own new layer (Ctrl+Shift+X)', true) + B('transform', '⤢ Transform', 'Scale, rotate or distort the selected part') + B('deselect', '⬚ Deselect', 'Drop the selection (Ctrl+D)') + B('invert', '◩ Invert', 'Select everything else') + B('copy', '⧉ Copy', 'Copy (Ctrl+C)') + B('cut', '✂ Cut', 'Cut (Ctrl+X)') + B('fill', '🪣 Fill', 'Fill with the colour');
+      : B('seplayer', '✂ New layer', 'Move the selected part to its own new layer (Ctrl+Shift+X)', true) + B('transform', '⤢ Transform', 'Scale, rotate or distort the selected part') + B('deselect', '⬚ Deselect', 'Drop the selection (Ctrl+D)') + B('invert', '◩ Invert', 'Select everything else') + B('copy', '⧉ Copy', 'Copy (Ctrl+C)') + B('cut', '✂ Cut', 'Cut (Ctrl+X)') + B('fill', '🪣 Fill', 'Fill with the colour') + B('export', '⬇ Export', 'Save the selected part as an image');
     bar.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a;
       if (a === 'seplayer') { if (typeof sepSelection === 'function') sepSelection(); return; }
-      if (a === 'transform') selxStart(); else if (a === 'deselect') deselect(); else if (a === 'invert') invertSel(); else if (a === 'copy') copySelection(false); else if (a === 'cut') copySelection(true); else if (a === 'fill') fillSelection();
+      if (a === 'transform') selxStart(); else if (a === 'deselect') deselect(); else if (a === 'invert') invertSel(); else if (a === 'copy') copySelection(false); else if (a === 'cut') copySelection(true); else if (a === 'fill') fillSelection(); else if (a === 'export') { if (typeof imgExportDialog === 'function') imgExportDialog(null, { sel: true }); return; }
       else if (a === 'free' || a === 'distort') { if (a === 'free' && SELX.mode === 'distort' && !quadIsAffine(SELX.q)) toast('Distorted: corners stay free until you apply'); SELX.mode = a; }
       else if (a === 'keep') SELX.keep = !SELX.keep; else if (a === 'fliph') selxFlip(true); else if (a === 'flipv') selxFlip(false);
       else if (a === 'apply') selxEnd(true); else if (a === 'cancel') selxEnd(false);

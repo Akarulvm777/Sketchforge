@@ -18,6 +18,16 @@ const IMGX_FMTS = [
   ['pdf', 'PDF', 'pdf', 'application/pdf', false, false],
   ['psd', 'PSD (all layers)', 'psd', 'image/vnd.adobe.photoshop', true, false]
 ];
+// quick presets (3.22): file type, box size (the picture fits inside, centred), background, print dpi, cut edges
+const IMGX_PRESETS = [
+  ['insta', 'Instagram post', 'jpeg', 1080, 1080, 'white'], ['story', 'Story / TikTok', 'jpeg', 1080, 1920, 'white'],
+  ['xpost', 'X / Twitter post', 'jpeg', 1600, 900, 'white'], ['yt', 'YouTube thumbnail', 'jpeg', 1280, 720, 'white'],
+  ['wall', 'Phone wallpaper', 'jpeg', 1170, 2532, 'white'], ['sticker', 'Sticker 512 px', 'png', 512, 512, 'none', 0, true],
+  ['emoji', 'Emoji 128 px', 'png', 128, 128, 'none', 0, true], ['a4', 'Print A4 (300 dpi)', 'pdf', 2480, 3508, 'white', 300]
+];
+const imgxPreset = id => IMGX_PRESETS.find(p => p[0] === id) || null;
+/* pure: a w × h picture fitted inside W × H, centred */
+function fitBox(w, h, W, H) { const k = Math.min(W / w, H / h), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k)); return { x: Math.round((W - cw) / 2), y: Math.round((H - ch) / 2), w: cw, h: ch }; }
 const imgxFmt = id => IMGX_FMTS.find(f => f[0] === id) || IMGX_FMTS[0];
 const imgxCan = type => { try { return makeCanvas(2, 2).toDataURL(type).startsWith('data:' + type); } catch (e) { return false; } };
 
@@ -86,16 +96,28 @@ function layersPicture(list, f = state.frame) {
   try { state.layers.forEach(l => { l.visible = keep.has(l); }); return compositeFrame(f, { all: true }); }
   finally { state.layers.forEach((l, i) => { l.visible = saved[i]; }); }
 }
-/* target: { layers: [..] } or null (the whole picture) → finished canvas for this format */
+/* the selected part only (3.22): the picture cut by the selection, then cut to the selection's box */
+function selPicture(c) {
+  if (!(sel.active && sel.mask)) return c;
+  const o = makeCanvas(c.width, c.height), g = o.getContext('2d'); g.drawImage(c, 0, 0);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(sel.mask, 0, 0);
+  const b = sel.bb, x = Math.max(0, Math.floor(b.x)), y = Math.max(0, Math.floor(b.y));
+  const w = Math.min(c.width, Math.ceil(b.x + b.w)) - x, h = Math.min(c.height, Math.ceil(b.y + b.h)) - y;
+  return w > 0 && h > 0 ? crop(o, { x, y, w, h }) : o;
+}
+/* target: { layers: [..], sel } or null (the whole picture) → finished canvas for this format */
 function imgxRender(target, o) {
-  const F = imgxFmt(o.fmt), see = F[4] && o.bg === 'none';
-  let c = target ? layersPicture(target.layers) : imgxCamera(() => compositeFrame(state.frame, o.bg === 'paper' ? {} : { skipPaper: true }));
+  const F = imgxFmt(o.fmt), see = F[4] && o.bg === 'none', P = imgxPreset(o.preset);
+  const whole = () => imgxCamera(() => compositeFrame(state.frame, o.bg === 'paper' ? {} : { skipPaper: true }));
+  let c = target && target.sel ? selPicture(target.layers && target.from !== 'all' ? layersPicture(target.layers) : compositeFrame(state.frame, o.bg === 'paper' ? {} : { skipPaper: true }))
+    : target ? layersPicture(target.layers) : whole();
   if (o.trim) { const b = trimBox(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (b) c = crop(c, b); }
-  const S = imgxSize(c.width, c.height, o.scale || 1, F[0] === 'ico' ? 256 : 0);
+  const S = P ? { w: P[3], h: P[4] } : imgxSize(c.width, c.height, o.scale || 1, F[0] === 'ico' ? 256 : 0);
   const out = makeCanvas(S.w, S.h), g = out.getContext('2d');
   if (!see) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, S.w, S.h); }
   g.imageSmoothingQuality = 'high'; if (state.pixelArt) g.imageSmoothingEnabled = false; // pixel files stay crisp
-  g.drawImage(c, 0, 0, S.w, S.h);
+  const r = P ? fitBox(c.width, c.height, S.w, S.h) : { x: 0, y: 0, w: S.w, h: S.h };
+  g.drawImage(c, r.x, r.y, r.w, r.h);
   return out;
 }
 const imgxBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('Could not make a ' + type + ' file'))), type, q));
@@ -109,17 +131,17 @@ async function imgxEncode(cv, o) {
     case 'gif': return new Blob([gifStill(px(), w, h)], { type: F[3] });
     case 'ico': return new Blob([icoEncode(new Uint8Array(await (await imgxBlob(cv, 'image/png')).arrayBuffer()), w, h)], { type: F[3] });
     case 'svg': return new Blob([svgWrap(cv.toDataURL('image/png'), w, h)], { type: F[3] });
-    case 'pdf': { const dpi = state.dpi || 144, jpeg = new Uint8Array(await (await imgxBlob(cv, 'image/jpeg', o.q)).arrayBuffer());
+    case 'pdf': { const dpi = o.dpi || state.dpi || 144, jpeg = new Uint8Array(await (await imgxBlob(cv, 'image/jpeg', o.q)).arrayBuffer());
       return new Blob([pdfBuild([{ jpeg, w, h, wPt: w / dpi * 72, hPt: h / dpi * 72 }], state.name || 'Picture')], { type: F[3] }); }
   }
   throw new Error('Unknown format');
 }
 const imgxSafe = s => String(s || 'picture').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'picture';
-function imgxName(target, layer, F) { return imgxSafe(state.name) + (layer ? ' - ' + imgxSafe(layer.name) : '') + '.' + F[2]; }
+function imgxName(target, layer, F) { return imgxSafe(state.name) + (target && target.sel ? ' - part' : layer ? ' - ' + imgxSafe(layer.name) : '') + '.' + F[2]; }
 /* make the file(s): one picture, or one per layer in a ZIP */
 async function imgxBuild(target, o) {
   const F = imgxFmt(o.fmt);
-  if (target && target.layers.length > 1 && o.split) {
+  if (target && !target.sel && target.layers.length > 1 && o.split) {
     const files = [], used = new Set();
     for (const l of target.layers) {
       let n = imgxName(target, l, F), k = 2; while (used.has(n)) n = imgxName(target, l, F).replace(/(\.\w+)$/, ` ${k++}$1`); used.add(n);
@@ -128,22 +150,25 @@ async function imgxBuild(target, o) {
     return { blob: new Blob([makeZip(files)], { type: 'application/zip' }), name: imgxSafe(state.name) + ' layers.zip' };
   }
   const blob = await imgxEncode(imgxRender(target, o), o);
-  return { blob, name: imgxName(target, target && target.layers.length === 1 ? target.layers[0] : null, F) };
+  return { blob, name: imgxName(target, target && target.layers && target.layers.length === 1 ? target.layers[0] : null, F) };
 }
 
 /* ---- the window ---- */
-function imgExportDialog(layers) {
+function imgExportDialog(layers, opt = {}) {
   document.querySelectorAll('#imgxDlg').forEach(d => d.remove());
-  const target = layers && layers.length ? { layers } : null;
+  const isSel = !!(opt.sel && sel.active && sel.mask);
+  const target = isSel ? { sel: true, layers: [activeLayer()].filter(Boolean), from: IMGX.from || 'layer' } : layers && layers.length ? { layers } : null;
   const fmts = IMGX_FMTS.filter(f => (f[0] !== 'webp' || imgxCan('image/webp')) && (f[0] !== 'avif' || imgxCan('image/avif')) && (f[0] !== 'psd' || !target));
   if (!fmts.some(f => f[0] === IMGX.fmt)) IMGX.fmt = 'png';
   const d = document.createElement('dialog'); d.className = 'csdlg'; d.id = 'imgxDlg';
-  const what = !target ? 'the whole picture' : target.layers.length === 1 ? `the layer “${escHtml(target.layers[0].name)}”` : `${target.layers.length} layers`;
+  const what = isSel ? 'the selected part' : !target ? 'the whole picture' : target.layers.length === 1 ? `the layer “${escHtml(target.layers[0].name)}”` : `${target.layers.length} layers`;
   d.innerHTML = `<form method="dialog"><h5>🖼 Export image</h5><p class="muted small" style="margin:0 0 6px">Saves ${what} (frame ${state.frame + 1}).</p>
     <div class="imgxprev" style="background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:6px;text-align:center;padding:4px"><canvas style="max-width:100%;max-height:180px"></canvas></div>
+    <div class="imgxpre" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0"><span class="muted small" style="width:100%">Quick sizes</span>${IMGX_PRESETS.map(p => `<button type="button" class="chip" data-pre="${p[0]}" title="${p[3]} × ${p[4]} px">${p[1]}</button>`).join('')}</div>
+    ${isSel ? '<label class="select"><span>Take from</span><select id="imgxFrom"><option value="layer">This layer</option><option value="all">Everything you see</option></select></label>' : ''}
     <label class="select"><span>File type</span><select id="imgxFmt">${fmts.map(f => `<option value="${f[0]}">${f[1]}</option>`).join('')}</select></label>
     <label class="select"><span>Background</span><select id="imgxBg"><option value="none">See-through (transparent)</option><option value="paper">Paper colour</option><option value="white">White</option></select></label>
-    <label class="select"><span>Size</span><select id="imgxScale"><option value="0.25">25%</option><option value="0.5">50%</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></label>
+    <label class="select"><span>Size</span><select id="imgxScale"><option value="preset" hidden>Quick size</option><option value="0.25">25%</option><option value="0.5">50%</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></label>
     <label class="select imgxq"><span>Quality</span><input type="range" id="imgxQ" min="0.4" max="1" step="0.02"></label>
     <label class="check"><input type="checkbox" id="imgxTrim"> Cut away empty edges</label>
     ${target && target.layers.length > 1 ? '<label class="check"><input type="checkbox" id="imgxSplit"> One file per layer (in a ZIP)</label>' : ''}
@@ -153,10 +178,20 @@ function imgExportDialog(layers) {
   const $d = s => d.querySelector(s), bgAuto = target ? 'none' : (state.layers.some(l => l.paper && l.visible) ? 'paper' : 'none');
   $d('#imgxFmt').value = IMGX.fmt; $d('#imgxBg').value = IMGX.bg === 'auto' ? bgAuto : IMGX.bg; $d('#imgxScale').value = String(IMGX.scale); $d('#imgxQ').value = IMGX.q; $d('#imgxTrim').checked = IMGX.trim;
   if ($d('#imgxSplit')) $d('#imgxSplit').checked = IMGX.split;
+  if ($d('#imgxFrom')) $d('#imgxFrom').value = target.from;
+  let preset = null; // a quick preset sets the box size; changing the size drops it
+  const setPreset = id => {
+    const P = imgxPreset(id); preset = P ? id : null;
+    d.querySelectorAll('[data-pre]').forEach(b => b.classList.toggle('on', b.dataset.pre === preset));
+    if (P) { if ([...$d('#imgxFmt').options].some(o => o.value === P[2])) $d('#imgxFmt').value = P[2]; if ([...$d('#imgxBg').options].some(o => o.value === P[5])) $d('#imgxBg').value = P[5]; $d('#imgxTrim').checked = !!P[7] || $d('#imgxTrim').checked; $d('#imgxScale').value = 'preset'; }
+    else if ($d('#imgxScale').value === 'preset') $d('#imgxScale').value = '1';
+  };
+  d.querySelectorAll('[data-pre]').forEach(b => { b.onclick = () => { setPreset(preset === b.dataset.pre ? null : b.dataset.pre); sync(); }; });
   if (!target) { const o = $d('#imgxBg option[value=paper]'); if (o && !state.layers.some(l => l.paper)) o.remove(); }
   else $d('#imgxBg option[value=paper]').remove();
-  const read = () => ({ fmt: $d('#imgxFmt').value, bg: $d('#imgxBg').value, scale: +$d('#imgxScale').value, q: +$d('#imgxQ').value, trim: $d('#imgxTrim').checked, split: $d('#imgxSplit') ? $d('#imgxSplit').checked : true });
+  const read = () => ({ preset, dpi: preset && imgxPreset(preset)[6] || 0, fmt: $d('#imgxFmt').value, bg: $d('#imgxBg').value, scale: +$d('#imgxScale').value || 1, q: +$d('#imgxQ').value, trim: $d('#imgxTrim').checked, split: $d('#imgxSplit') ? $d('#imgxSplit').checked : true });
   const sync = () => {
+    if (target && target.sel && $d('#imgxFrom')) target.from = $d('#imgxFrom').value;
     const o = read(), F = imgxFmt(o.fmt), psd = o.fmt === 'psd';
     $d('.imgxq').style.display = F[5] || o.fmt === 'pdf' ? '' : 'none';
     for (const id of ['#imgxBg', '#imgxScale', '#imgxTrim']) $d(id).disabled = psd;
@@ -165,16 +200,16 @@ function imgExportDialog(layers) {
     if (psd) info = 'PSD keeps every layer, at full size.';
     if (o.fmt === 'ico') info = 'Icons are made to fit in 256 × 256 px.';
     if (!psd) {
-      const c = imgxRender(target && target.layers.length > 1 && o.split ? { layers: [target.layers[0]] } : target, o), pv = $d('canvas');
+      const c = imgxRender(target && !target.sel && target.layers.length > 1 && o.split ? { layers: [target.layers[0]] } : target, o), pv = $d('canvas');
       pv.width = c.width; pv.height = c.height; pv.getContext('2d').drawImage(c, 0, 0);
       info = `${c.width} × ${c.height} px` + (info ? ' · ' + info : '');
     }
     $d('.imgxinfo').textContent = info;
     const sh = $d('[data-a=share]'); sh.hidden = psd || !(typeof canShareFiles === 'function' && canShareFiles(F[3]));
   };
-  d.querySelectorAll('select,input').forEach(e => { e.onchange = sync; });
+  d.querySelectorAll('select,input').forEach(e => { e.onchange = () => { if (preset && (e.id === 'imgxScale' || (e.id === 'imgxFmt' && e.value !== imgxPreset(preset)[2]))) setPreset(null); sync(); }; });
   const go = async share => {
-    const o = read(); Object.assign(IMGX, o); prefs.set('imgx.v1', JSON.stringify(IMGX));
+    const o = read(); Object.assign(IMGX, o, { preset: null, dpi: 0, scale: o.preset ? IMGX.scale : o.scale }); if (target && target.sel) IMGX.from = target.from; prefs.set('imgx.v1', JSON.stringify(IMGX));
     if (o.fmt === 'psd') { d.remove(); exportPSD(); return; }
     const okB = $d('[data-a=ok]'); okB.disabled = true; okB.textContent = 'Working…';
     try {
@@ -195,6 +230,8 @@ function installImgExport() {
   try { Object.assign(IMGX, JSON.parse(prefs.get('imgx.v1', '{}')) || {}); } catch (e) { /* keep defaults */ }
   CMD.exportImage = () => imgExportDialog(null);
   CMD.exportLayer = exportLayerCmd;
+  CMD.exportSelection = () => { if (!sel.active) { toast('Select a part first'); return; } imgExportDialog(null, { sel: true }); };
+  const SM = MENUS.find(m => m[0] === 'Select'); if (SM && !SM[1].some(x => Array.isArray(x) && x[1] === 'exportSelection')) SM[1].push(['⬇ Export the selected part as an image…', 'exportSelection']);
   const F = MENUS[0][1];
   if (!F.some(x => Array.isArray(x) && x[1] === 'exportImage')) F.splice(F.findIndex(x => Array.isArray(x) && x[1] === 'exportPNG'), 0, ['🖼 Export image (PNG, JPEG, PDF…)…', 'exportImage']);
   const L = MENUS.find(m => m[0] === 'Layer'); if (L && !L[1].some(x => Array.isArray(x) && x[1] === 'exportLayer')) L[1].push(['⬇ Export this layer as an image…', 'exportLayer']);
