@@ -603,4 +603,18 @@ Wide 16:9 (YouTube)|แนวนอน 16:9 (YouTube)|Large 16:9 (YouTube)|Ancho
 smooth: strokes fade in (no jumps)|นุ่มนวล: เส้นค่อยๆ ปรากฏ (ไม่กระตุก)|fluide : les traits apparaissent en fondu (sans sauts)|suave: los trazos aparecen poco a poco (sin saltos)|suave: os traços aparecem aos poucos (sem saltos)|weich: Striche blenden ein (ohne Sprünge)|なめらか：線がフェードイン（カクつかない）|平滑：笔画淡入（不跳帧）|부드럽게: 선이 서서히 나타남 (끊김 없음)
 show the finished picture first (1 s)|แสดงภาพที่เสร็จแล้วก่อน (1 วิ)|montrer d'abord l'image finie (1 s)|mostrar primero la imagen terminada (1 s)|mostrar primeiro a imagem pronta (1 s)|zuerst das fertige Bild zeigen (1 s)|最初に完成画を表示（1 秒）|先显示完成图（1 秒）|완성된 그림을 먼저 보여주기 (1초)
 show speed and app name|แสดงความเร็วและชื่อแอป|afficher la vitesse et le nom de l'app|mostrar velocidad y nombre de la app|mostrar velocidade e nome do app|Tempo und App-Namen zeigen|速度とアプリ名を表示|显示速度和应用名称|속도와 앱 이름 표시
-Export video|ส่งออกวิดีโอ|Exporter la vidéo|Exportar vídeo|Exportar vídeo|Video exportieren|動画を書き出し|导出视频|영상 내보내기`;
+Export video|ส่งออกวิดีโอ|Exporter la vidéo|Exportar vídeo|Exportar vídeo|Video exportieren|動画を書き出し|导出视频|영상 내보내기
+Export image|ส่งออกรูปภาพ|Exporter l'image|Exportar imagen|Exportar imagem|Bild exportieren|画像を書き出し|导出图像|이미지 내보내기
+File type|ชนิดไฟล์|Type de fichier|Tipo de archivo|Tipo de arquivo|Dateityp|ファイル形式|文件类型|파일 형식
+Background|พื้นหลัง|Fond|Fondo|Fundo|Hintergrund|背景|背景|배경
+See-through (transparent)|โปร่งใส|Transparent|Transparente|Transparente|Durchsichtig (transparent)|透明|透明|투명
+Paper colour|สีกระดาษ|Couleur du papier|Color del papel|Cor do papel|Papierfarbe|用紙の色|纸张颜色|종이 색
+White|ขาว|Blanc|Blanco|Branco|Weiß|白|白色|흰색
+Quality|คุณภาพ|Qualité|Calidad|Qualidade|Qualität|画質|质量|품질
+Cut away empty edges|ตัดขอบว่างออก|Couper les bords vides|Recortar bordes vacíos|Cortar bordas vazias|Leere Ränder abschneiden|空白の端を切り取る|裁掉空白边缘|빈 가장자리 잘라내기
+One file per layer (in a ZIP)|หนึ่งไฟล์ต่อเลเยอร์ (ใน ZIP)|Un fichier par calque (dans un ZIP)|Un archivo por capa (en un ZIP)|Um arquivo por camada (em um ZIP)|Eine Datei pro Ebene (in einer ZIP)|レイヤーごとに1ファイル（ZIP）|每个图层一个文件（ZIP）|레이어마다 파일 하나 (ZIP)
+Export image (PNG, JPEG, PDF…)|ส่งออกรูปภาพ (PNG, JPEG, PDF…)|Exporter l'image (PNG, JPEG, PDF…)|Exportar imagen (PNG, JPEG, PDF…)|Exportar imagem (PNG, JPEG, PDF…)|Bild exportieren (PNG, JPEG, PDF…)|画像を書き出し（PNG、JPEG、PDF…）|导出图像（PNG、JPEG、PDF…）|이미지 내보내기 (PNG, JPEG, PDF…)
+Export this layer as an image|ส่งออกเลเยอร์นี้เป็นรูปภาพ|Exporter ce calque en image|Exportar esta capa como imagen|Exportar esta camada como imagem|Diese Ebene als Bild exportieren|このレイヤーを画像で書き出し|将此图层导出为图像|이 레이어를 이미지로 내보내기
+Export this layer|ส่งออกเลเยอร์นี้|Exporter ce calque|Exportar esta capa|Exportar esta camada|Diese Ebene exportieren|このレイヤーを書き出し|导出此图层|이 레이어 내보내기
+PSD keeps every layer, at full size.|PSD เก็บทุกเลเยอร์ในขนาดเต็ม|Le PSD garde tous les calques, en taille réelle.|El PSD conserva todas las capas, a tamaño completo.|O PSD mantém todas as camadas, em tamanho total.|PSD behält alle Ebenen in voller Größe.|PSD はすべてのレイヤーを原寸で保持します。|PSD 保留所有图层，原始尺寸。|PSD는 모든 레이어를 원래 크기로 유지합니다.
+Icons are made to fit in 256 × 256 px.|ไอคอนจะถูกย่อให้พอดี 256 × 256 px|Les icônes sont ajustées à 256 × 256 px.|Los iconos se ajustan a 256 × 256 px.|Os ícones são ajustados a 256 × 256 px.|Symbole werden auf 256 × 256 px angepasst.|アイコンは 256 × 256 px に収まるよう調整されます。|图标会缩放到 256 × 256 像素以内。|아이콘은 256 × 256 px에 맞춰집니다.`;

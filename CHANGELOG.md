@@ -4,6 +4,14 @@ Every Sketchforge update, newest first. Each section is `## <version>: <title>`;
 website and the GitHub release notes are made from this file (see `build.py`, `tools/build_site.mjs`,
 `tools/release_notes.py`).
 
+## 3.21: export images in many file types, export one layer
+
+- New: File › 🖼 Export image. Save your picture as PNG, JPEG, WebP, AVIF, BMP, TIFF, GIF, ICO (icon), SVG, PDF or PSD. Choose a see-through (transparent) background, the paper colour or white, a size from 25 % to 400 %, and cut away empty edges. A preview shows the result first, and on phones and iPad a Share button sends it straight to other apps.
+- New: export just one layer. Right-click a layer (or press its ⋯ button) › ⬇ Export this layer, in any of these file types, see-through around the drawing. Tick several layers to get one file for each layer in a ZIP. Also in Layer › Export this layer as an image.
+- Fixed: Separate part › ✂ New layer no longer adds a bone. The new layer is a normal free layer. If you want the part to bend at a joint, tick "Bend at a joint" in Tool Property.
+- Fixed: clicking a layer no longer makes the Layer panel jump back to the top.
+- Fixed: the layer options menu (right-click or ⋯) opened in the top-left corner of the window. It now opens next to the layer.
+
 ## 3.20: colour a character in a few clicks, parts that bend, trace a picture
 
 - Fixed: on a touch screen, a two-finger tap could not undo a fill. Its first finger filled again, so the undo only took away that new fill. With a finger, the fill bucket and magic wand now act when you lift your finger, and pixel tools put back what the first finger drew.
