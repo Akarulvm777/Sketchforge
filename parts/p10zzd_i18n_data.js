@@ -617,4 +617,24 @@ Export image (PNG, JPEG, PDF…)|ส่งออกรูปภาพ (PNG, JPEG
 Export this layer as an image|ส่งออกเลเยอร์นี้เป็นรูปภาพ|Exporter ce calque en image|Exportar esta capa como imagen|Exportar esta camada como imagem|Diese Ebene als Bild exportieren|このレイヤーを画像で書き出し|将此图层导出为图像|이 레이어를 이미지로 내보내기
 Export this layer|ส่งออกเลเยอร์นี้|Exporter ce calque|Exportar esta capa|Exportar esta camada|Diese Ebene exportieren|このレイヤーを書き出し|导出此图层|이 레이어 내보내기
 PSD keeps every layer, at full size.|PSD เก็บทุกเลเยอร์ในขนาดเต็ม|Le PSD garde tous les calques, en taille réelle.|El PSD conserva todas las capas, a tamaño completo.|O PSD mantém todas as camadas, em tamanho total.|PSD behält alle Ebenen in voller Größe.|PSD はすべてのレイヤーを原寸で保持します。|PSD 保留所有图层，原始尺寸。|PSD는 모든 레이어를 원래 크기로 유지합니다.
-Icons are made to fit in 256 × 256 px.|ไอคอนจะถูกย่อให้พอดี 256 × 256 px|Les icônes sont ajustées à 256 × 256 px.|Los iconos se ajustan a 256 × 256 px.|Os ícones são ajustados a 256 × 256 px.|Symbole werden auf 256 × 256 px angepasst.|アイコンは 256 × 256 px に収まるよう調整されます。|图标会缩放到 256 × 256 像素以内。|아이콘은 256 × 256 px에 맞춰집니다.`;
+Icons are made to fit in 256 × 256 px.|ไอคอนจะถูกย่อให้พอดี 256 × 256 px|Les icônes sont ajustées à 256 × 256 px.|Los iconos se ajustan a 256 × 256 px.|Os ícones são ajustados a 256 × 256 px.|Symbole werden auf 256 × 256 px angepasst.|アイコンは 256 × 256 px に収まるよう調整されます。|图标会缩放到 256 × 256 像素以内。|아이콘은 256 × 256 px에 맞춰집니다.
+Quick sizes|ขนาดด่วน|Tailles rapides|Tamaños rápidos|Tamanhos rápidos|Schnellgrößen|クイックサイズ|快速尺寸|빠른 크기
+Take from|นำมาจาก|Prendre depuis|Tomar de|Pegar de|Nehmen aus|取り出し元|取自|가져올 곳
+Everything you see|ทุกอย่างที่เห็น|Tout ce que vous voyez|Todo lo que ves|Tudo o que você vê|Alles, was du siehst|見えているすべて|所见全部|보이는 모든 것
+Quick size|ขนาดด่วน|Taille rapide|Tamaño rápido|Tamanho rápido|Schnellgröße|クイックサイズ|快速尺寸|빠른 크기
+Instagram post|โพสต์ Instagram|Publication Instagram|Publicación de Instagram|Post do Instagram|Instagram-Beitrag|Instagram 投稿|Instagram 帖子|인스타그램 게시물
+Story / TikTok|สตอรี่ / TikTok|Story / TikTok|Historia / TikTok|Story / TikTok|Story / TikTok|ストーリー / TikTok|快拍 / TikTok|스토리 / TikTok
+X / Twitter post|โพสต์ X / Twitter|Publication X / Twitter|Publicación de X / Twitter|Post do X / Twitter|X-/Twitter-Beitrag|X / Twitter 投稿|X / Twitter 帖子|X / 트위터 게시물
+YouTube thumbnail|ภาพปก YouTube|Miniature YouTube|Miniatura de YouTube|Miniatura do YouTube|YouTube-Vorschaubild|YouTube サムネイル|YouTube 缩略图|유튜브 썸네일
+Phone wallpaper|วอลเปเปอร์มือถือ|Fond d'écran de téléphone|Fondo de pantalla del móvil|Papel de parede do celular|Handy-Hintergrund|スマホ壁紙|手机壁纸|휴대폰 배경화면
+Sticker 512 px|สติกเกอร์ 512 px|Sticker 512 px|Sticker 512 px|Figurinha 512 px|Sticker 512 px|ステッカー 512 px|贴纸 512 px|스티커 512 px
+Emoji 128 px|อีโมจิ 128 px|Emoji 128 px|Emoji 128 px|Emoji 128 px|Emoji 128 px|絵文字 128 px|表情 128 px|이모지 128 px
+Print A4 (300 dpi)|พิมพ์ A4 (300 dpi)|Impression A4 (300 dpi)|Imprimir A4 (300 dpi)|Imprimir A4 (300 dpi)|Druck A4 (300 dpi)|A4 印刷（300 dpi）|A4 打印（300 dpi）|A4 인쇄 (300 dpi)
+Find a layer|ค้นหาเลเยอร์|Trouver un calque|Buscar una capa|Encontrar uma camada|Ebene suchen|レイヤーを探す|查找图层|레이어 찾기
+Merge|รวม|Fusionner|Combinar|Mesclar|Zusammenführen|結合|合并|병합
+Merge ticked layers|รวมเลเยอร์ที่ติ๊กไว้|Fusionner les calques cochés|Combinar las capas marcadas|Mesclar as camadas marcadas|Angehakte Ebenen zusammenführen|チェックしたレイヤーを結合|合并勾选的图层|체크한 레이어 병합
+Merge the ticked layers into one|รวมเลเยอร์ที่ติ๊กไว้เป็นหนึ่งเดียว|Fusionner les calques cochés en un seul|Combinar las capas marcadas en una|Mesclar as camadas marcadas em uma|Angehakte Ebenen zu einer zusammenführen|チェックしたレイヤーを1つに結合|将勾选的图层合并为一个|체크한 레이어를 하나로 병합
+Export the selected part as an image|ส่งออกส่วนที่เลือกเป็นรูปภาพ|Exporter la partie sélectionnée en image|Exportar la parte seleccionada como imagen|Exportar a parte selecionada como imagem|Ausgewählten Teil als Bild exportieren|選択部分を画像で書き出し|将选中部分导出为图像|선택한 부분을 이미지로 내보내기
+Save the selected part as an image|บันทึกส่วนที่เลือกเป็นรูปภาพ|Enregistrer la partie sélectionnée en image|Guardar la parte seleccionada como imagen|Salvar a parte selecionada como imagem|Ausgewählten Teil als Bild speichern|選択部分を画像で保存|将选中部分保存为图像|선택한 부분을 이미지로 저장
+Thumbnail size|ขนาดภาพย่อ|Taille des vignettes|Tamaño de miniaturas|Tamanho das miniaturas|Vorschaugröße|サムネイルの大きさ|缩略图大小|썸네일 크기
+Lock / unlock every layer in this folder|ล็อก / ปลดล็อกทุกเลเยอร์ในโฟลเดอร์นี้|Verrouiller / déverrouiller tous les calques du dossier|Bloquear / desbloquear todas las capas de la carpeta|Travar / destravar todas as camadas da pasta|Alle Ebenen im Ordner sperren / entsperren|フォルダー内の全レイヤーをロック / 解除|锁定 / 解锁此文件夹中的所有图层|폴더의 모든 레이어 잠금 / 해제`;

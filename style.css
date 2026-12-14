@@ -893,6 +893,9 @@ dialog.fxdlg::backdrop { background: transparent; backdrop-filter: none; -webkit
 .layer-folder.dropover { outline: 2px dashed var(--accent, #d0884f); outline-offset: -2px; background: #3a3424; }
 #layerSelBar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px 6px; background: #33302a; border: 1px solid #000; font-size: 12px; }
 #layerSelBar[hidden] { display: none; }
+#layerTools { display: flex; gap: 4px; align-items: center; margin-bottom: 3px; }
+#layerTools input { flex: 1; min-width: 0; font-size: 12px; padding: 3px 6px; }
+#layerTools .mini { min-width: 24px; font-weight: 600; }
 #layerSelBar b { margin-right: auto; }
 #layerSelBar button { padding: 2px 7px; min-height: 24px; }
 .lpop { position: fixed; z-index: 100000; min-width: 180px; background: #26282c; border: 1px solid #45484e; border-radius: 8px; padding: 4px; box-shadow: 0 10px 30px rgba(0,0,0,.45); display: flex; flex-direction: column; }
@@ -1439,3 +1442,5 @@ body.pixel-doc #stage canvas { image-rendering: pixelated; }
 .stabq { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 2px 0 6px; }
 .stabq button { padding: 2px 8px; font-size: 11px; }
 .stabq button.on { background: var(--accent, #c8814a); color: #fff; }
+#imgxDlg .chip { font-size: 11px; padding: 3px 8px; border-radius: 12px; }
+#imgxDlg .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }

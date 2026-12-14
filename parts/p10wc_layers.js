@@ -38,11 +38,12 @@ function renderLayersPro() {
   const keep = []; for (let e = list; e && e !== document.body; e = e.parentElement) if (e.scrollTop) keep.push([e, e.scrollTop]);
   const hold = list.offsetHeight; list.style.minHeight = hold + 'px';
   list.innerHTML = '';
-  const done = new Set();
+  const done = new Set(), q = typeof layerFind === 'function' ? layerFind() : '', hit = l => !q || l.name.toLowerCase().includes(q);
   for (let i = state.layers.length - 1; i >= 0; i--) {
     const l = state.layers[i], f = l.folder;
+    if (q && !hit(l)) continue; // 3.22: search box above the list
     if (f && !done.has(f)) { done.add(f); list.appendChild(folderRow(f)); }
-    if (f && !f.open) continue;
+    if (f && !f.open && !q) continue;
     list.appendChild(layerRow(l, !!f));
   }
   list.style.minHeight = '';
@@ -60,8 +61,8 @@ function layerRow(l, inFolder) {
   item.dataset.lid = l.id;
   if (l.tag) item.style.setProperty('--tag', l.tag);
   if (inFolder && l.folder.color) item.style.setProperty('--ftag', l.folder.color);
-  const th = Math.max(16, Math.min(48, Math.round(40 * state.h / state.w)));
-  const thumb = makeCanvas(40, th); thumb.className = 'thumb';
+  const tw = typeof layerThumbW === 'function' ? layerThumbW() : 40, th = Math.max(16, Math.min(tw * 1.2, Math.round(tw * state.h / state.w)));
+  const thumb = makeCanvas(tw * (window.devicePixelRatio > 1 ? 2 : 1), Math.round(th * (window.devicePixelRatio > 1 ? 2 : 1))); thumb.className = 'thumb'; thumb.style.width = tw + 'px'; thumb.style.height = Math.round(th) + 'px';
   if (l.canvas) thumb.getContext('2d').drawImage(l.canvas, 0, 0, thumb.width, thumb.height);
   const name = document.createElement('span'); name.className = 'name';
   const meta = document.createElement('small');
@@ -107,7 +108,8 @@ function folderRow(f) {
   more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); folderMenu(r.left, r.bottom, f); };
   row.append(
     mkTick(all, 'Tick every layer in this folder', on => { for (const l of mem) on ? LSEL.add(l.id) : LSEL.delete(l.id); renderLayers(); }),
-    arrow, mkMini('eye', f.visible !== false, 'Show / hide the folder', () => folderVisible(f, f.visible === false)), name, more);
+    arrow, mkMini('eye', f.visible !== false, 'Show / hide the folder', () => folderVisible(f, f.visible === false)), name,
+    mkMini('lock', mem.length > 0 && mem.every(l => l.locked), 'Lock / unlock every layer in this folder', () => folderLock(f)), more);
   row.onclick = () => { f.open = !f.open; renderLayers(); };
   row.oncontextmenu = e => { e.preventDefault(); folderMenu(e.clientX, e.clientY, f); };
   dropTarget(row, f, null);
@@ -120,11 +122,12 @@ function renderSelBar() {
   const n = ticked().length;
   bar.hidden = !n;
   if (!n) return;
-  bar.innerHTML = `<b>${n} ticked</b><button data-a="folder" title="Put them in a new folder">📁 Folder</button><button data-a="move" title="Move them into a folder">➜ Move to…</button><button data-a="color" title="Colour label">🎨</button><button data-a="eye" title="Show / hide">👁</button><button data-a="del" title="Delete">🗑</button><button data-a="clear" title="Untick all">✕</button>`;
+  bar.innerHTML = `<b>${n} ticked</b><button data-a="folder" title="Put them in a new folder">📁 Folder</button><button data-a="move" title="Move them into a folder">➜ Move to…</button><button data-a="color" title="Colour label">🎨</button><button data-a="eye" title="Show / hide">👁</button><button data-a="merge" title="Merge the ticked layers into one">⤓ Merge</button><button data-a="del" title="Delete">🗑</button><button data-a="clear" title="Untick all">✕</button>`;
   bar.querySelector('[data-a=folder]').onclick = () => groupIntoFolder();
   bar.querySelector('[data-a=move]').onclick = e => { const r = e.target.getBoundingClientRect(); moveToFolderMenu(r.left, r.bottom, ticked()); };
   bar.querySelector('[data-a=color]').onclick = e => { const r = e.target.getBoundingClientRect(); colorPicker(r.left, r.bottom, ticked(), null); };
   bar.querySelector('[data-a=eye]').onclick = () => { const t = ticked(), show = t.some(l => !l.visible); t.forEach(l => { l.visible = show; }); markDirty(); refreshStage(); renderLayers(); renderTimeline(); updateOnion(); };
+  bar.querySelector('[data-a=merge]').onclick = () => mergeLayers(ticked());
   bar.querySelector('[data-a=del]').onclick = () => deleteLayers(ticked());
   bar.querySelector('[data-a=clear]').onclick = () => { LSEL.clear(); renderLayers(); };
 }

@@ -131,6 +131,14 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'quick export sizes and layer panel helpers (fitBox, imgxPreset, lthumbW, layerMatch)': () => {
+    if (JSON.stringify(fitBox(200, 100, 1080, 1080)) !== '{"x":0,"y":270,"w":1080,"h":540}') return 'fit wide ' + JSON.stringify(fitBox(200, 100, 1080, 1080));
+    if (JSON.stringify(fitBox(100, 300, 512, 512)) !== '{"x":171,"y":0,"w":171,"h":512}') return 'fit tall ' + JSON.stringify(fitBox(100, 300, 512, 512));
+    const a4 = imgxPreset('a4'); if (!a4 || a4[2] !== 'pdf' || a4[3] / a4[6] * 25.4 < 209 || a4[3] / a4[6] * 25.4 > 211) return 'a4';
+    if (imgxPreset('nope') !== null || imgxPreset('sticker')[5] !== 'none') return 'presets';
+    if (lthumbW('s') >= lthumbW('m') || lthumbW('m') >= lthumbW('l') || lthumbW('x') !== lthumbW('m')) return 'thumb sizes';
+    return layerMatch('Green Ink', ' ink') && layerMatch('x', '') && !layerMatch('Red', 'blue') ? true : 'match';
+  },
   'image export encoders (bmpEncode, tiffEncode, icoEncode, svgWrap, trimBox, imgxSize)': async () => {
     const px = new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 128]);
     const b = bmpEncode(px, 2, 1), bv = new DataView(b.buffer);
