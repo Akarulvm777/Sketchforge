@@ -22,7 +22,7 @@ const H = require('./harness.cjs');
   check('…and cut from the old layer (not copied)', (await inkAt('Layer 2', 90, 90)) === 0 && (await inkAt('Layer 2', 150, 75)) === 0);
   check('other parts stay on the old layer', (await inkAt('Layer 2', 380, 130)) === 255 && (await inkAt('Part 1', 380, 130)) === 0);
   // Shift+click adds another piece to the selection
-  check('3.20: New layer switches to Bone: pose so the part can bend at its joint', await SF(() => window.__sketchforge.state.tool === 'bonepose' && !!window.__sketchforge.activeLayer().parent));
+  check('3.21: New layer makes a normal free layer (no bone, tool unchanged)', await SF(() => window.__sketchforge.state.tool !== 'bonepose' && !window.__sketchforge.activeLayer().parent));
   await SF(() => { const S = window.__sketchforge; S.state.activeId = S.state.layers.find(l => l.name === 'Layer 2').id; S.CMD.sepPartTool(); });
   const a1 = await pg.d2c(380, 130), a2 = await pg.d2c(470, 270);
   await pg.mouse.click(a1[0], a1[1]); await pg.keyboard.down('Shift'); await pg.mouse.click(a2[0], a2[1]); await pg.keyboard.up('Shift');

@@ -131,6 +131,21 @@ const TESTS = {
     const r = quadRotate(q, Math.PI / 2, 5, 5); if (Math.abs(r[0][0] - 10) > 1e-9 || Math.abs(r[0][1]) > 1e-9) return 'rotate ' + JSON.stringify(r);
     const b = quadBox(q, 0); return b.x === 0 && b.w === 10 || 'box';
   },
+  'image export encoders (bmpEncode, tiffEncode, icoEncode, svgWrap, trimBox, imgxSize)': async () => {
+    const px = new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 128]);
+    const b = bmpEncode(px, 2, 1), bv = new DataView(b.buffer);
+    if (b[0] !== 66 || b[1] !== 77 || bv.getUint32(2, true) !== b.length || bv.getUint16(28, true) !== 32) return 'bmp header';
+    if (b[122] !== 0 || b[124] !== 255 || b[125] !== 255 || b[126] !== 255 || b[129] !== 128) return 'bmp pixels ' + Array.from(b.slice(122));
+    const t = tiffEncode(px, 2, 1), c = await readTIFF(t.buffer), d = c.getContext('2d').getImageData(0, 0, 2, 1).data;
+    if (d[0] !== 255 || d[3] !== 255 || d[6] !== 255 || Math.abs(d[7] - 128) > 1) return 'tiff round trip ' + Array.from(d);
+    const ico = icoEncode(new Uint8Array([1, 2, 3]), 256, 32), iv = new DataView(ico.buffer);
+    if (iv.getUint16(2, true) !== 1 || ico[6] !== 0 || ico[7] !== 32 || iv.getUint32(14, true) !== 3 || iv.getUint32(18, true) !== 22 || ico[22] !== 1) return 'ico';
+    if (!/<svg[^>]*width="5"[^>]*height="4"/.test(svgWrap('data:x', 5, 4))) return 'svg';
+    const a = new Uint8ClampedArray(5 * 4 * 4); a[(2 * 5 + 1) * 4 + 3] = 9; a[(3 * 5 + 3) * 4 + 3] = 1;
+    if (JSON.stringify(trimBox(a, 5, 4)) !== '{"x":1,"y":2,"w":3,"h":2}' || trimBox(new Uint8ClampedArray(16), 2, 2) !== null) return 'trim';
+    if (JSON.stringify(imgxSize(1000, 500, 0.5, 0)) !== '{"w":500,"h":250}' || JSON.stringify(imgxSize(1000, 500, 1, 256)) !== '{"w":256,"h":128}') return 'size';
+    return true;
+  },
   'sharp moves / flips (quadMat, quadCrisp, quadHalvings)': () => {
     const q = [[3.4, 7.6], [13.4, 7.6], [13.4, 17.6], [3.4, 17.6]], m = quadMat(q, 10, 10);
     if (JSON.stringify(quadCrisp(m)) !== '[1,0,0,1,3,8]') return 'move ' + JSON.stringify(quadCrisp(m));

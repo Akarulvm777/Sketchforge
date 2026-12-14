@@ -33,6 +33,10 @@ function renderLayersPro() {
   const list = $('#layerList');
   for (const id of [...LSEL]) if (!state.layers.some(l => l.id === id)) LSEL.delete(id);
   folderNormalize();
+  // keep every scrolled box around the list where it was (3.21: clicking a layer jumped the panel back to the top,
+  // because emptying the list shrank it for a moment)
+  const keep = []; for (let e = list; e && e !== document.body; e = e.parentElement) if (e.scrollTop) keep.push([e, e.scrollTop]);
+  const hold = list.offsetHeight; list.style.minHeight = hold + 'px';
   list.innerHTML = '';
   const done = new Set();
   for (let i = state.layers.length - 1; i >= 0; i--) {
@@ -41,6 +45,8 @@ function renderLayersPro() {
     if (f && !f.open) continue;
     list.appendChild(layerRow(l, !!f));
   }
+  list.style.minHeight = '';
+  for (const [e, t] of keep) e.scrollTop = t;
   renderSelBar();
 }
 function mkTick(on, title, fn) {
@@ -79,10 +85,10 @@ function layerRow(l, inFolder) {
   }
   // ⋯ = layer options (move to a folder, colour…): works with a finger too, no right-click needed
   const more = document.createElement('button'); more.className = 'mini lmore'; more.textContent = '⋯'; more.title = 'Layer options: move to a folder, colour…';
-  more.onclick = e => { e.stopPropagation(); if (!LSEL.has(l.id)) selectLayer(l.id); const r = more.getBoundingClientRect(); layerMenu(r.left, r.bottom, l); };
+  more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); if (!LSEL.has(l.id)) selectLayer(l.id); layerMenu(r.left, r.bottom, l); }; // measure first: selecting redraws the list (the menu went to the top-left corner)
   item.appendChild(more);
   item.onclick = e => { if (e.shiftKey || e.ctrlKey || e.metaKey) { LSEL.has(l.id) ? LSEL.delete(l.id) : LSEL.add(l.id); renderLayers(); return; } selectLayer(l.id); };
-  item.oncontextmenu = e => { e.preventDefault(); if (!LSEL.has(l.id)) selectLayer(l.id); layerMenu(e.clientX, e.clientY, l); };
+  item.oncontextmenu = e => { e.preventDefault(); const x = e.clientX || item.getBoundingClientRect().left + 40, y = e.clientY || item.getBoundingClientRect().bottom; if (!LSEL.has(l.id)) selectLayer(l.id); layerMenu(x, y, l); };
   dragRow(item, () => (LSEL.has(l.id) ? ticked() : [l]), l);
   return item;
 }
